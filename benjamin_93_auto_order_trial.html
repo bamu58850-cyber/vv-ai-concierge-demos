@@ -395,7 +395,7 @@
       <!-- 超过 10 人含行李自动校验 -->
       <div class="pax-alert" id="paxAlert"></div>
 
-      <!-- 顺手勾选 5 项高毛利票务/玩乐 -->
+      <!-- 顺手勾选 5 项高毛利票务/游玩 -->
       <div class="field">
         <label id="lblAddons"></label>
         <div class="addon-grid" id="addonGrid"></div>
@@ -547,7 +547,7 @@ const BENJAMIN_CONFIG = {
   maxPaxPerVan: 10,
   bcelName: "SOUTCHAY INTHAVONG MR",
   bcelAcc: "140120000118056001",
-  // 5 项新增玩乐与票务（价格待 93 号回传后一键填入，当前严禁瞎编死价）
+  // 5 项新增游玩与票务（价格待 93 号回传后一键填入，当前严禁瞎编死价）
   addons: [
     { key: "train",     icon: "🚄", name: { en: "Train Tickets", zh: "中老铁路火车票", ko: "라오스 기차표", th: "ตั๋วรถไฟความเร็วสูง", lo: "ປີ້ລົດໄຟລາວ-ຈີນ" } },
     { key: "balloon",   icon: "🎈", name: { en: "Hot Air Balloon", zh: "万荣热气球", ko: "열기구 투어", th: "บอลลูนวังเวียง", lo: "ບອນລູນວັງວຽງ" } },
@@ -590,8 +590,8 @@ const G_I18N = {
     ]
   },
   zh: {
-    title: "30 秒智能包车 & 玩乐自动下单",
-    hint: "选好路线、人数行李及顺带玩乐，系统自动整理成车队英文标准派单卡发往 WhatsApp，省去来回翻译沟通。",
+    title: "30 秒智能包车 & 游玩自动下单",
+    hint: "选好路线、人数行李及顺带游玩，系统自动整理成车队英文标准派单卡发往 WhatsApp，省去来回翻译沟通。",
     lblQuickRoute: "热门线路（点击快填）",
     lblPickup: "上车地点 / 酒店 / 高铁站",
     lblDropoff: "目的地",
@@ -599,7 +599,7 @@ const G_I18N = {
     lblTime: "出发时间",
     lblPax: "乘车人数",
     lblBags: "大件行李数",
-    lblAddons: "可选顺带预约：中老铁路火车票 & 万荣热门玩乐",
+    lblAddons: "可选顺带预约：中老铁路火车票 & 万荣热门游玩",
     lblNote: "备注（车次/航班号/下一站去哪）",
     btnBuild: "⚡ 生成标准派单卡（免翻译）",
     orderReady: "✅ 派单卡已生成（已自动转英文方便车队秒看）：",
@@ -748,7 +748,7 @@ function renderGuestPane() {
     rc.appendChild(b);
   });
 
-  // 5 项玩乐复选
+  // 5 项游玩复选
   const ag = document.getElementById("addonGrid");
   ag.innerHTML = "";
   BENJAMIN_CONFIG.addons.forEach(a => {

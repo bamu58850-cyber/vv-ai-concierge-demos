@@ -311,7 +311,7 @@
     margin: 10px 0 12px;
   }
 
-  /* 高毛利玩乐与接站列表 */
+  /* 高毛利游玩与接站列表 */
   .service-list {
     display: flex;
     flex-direction: column;
@@ -783,7 +783,7 @@
     </div>
   </section>
 
-  <!-- 模块 2：前台/门后高毛利二次消费（高铁接站 & 万荣玩乐） -->
+  <!-- 模块 2：前台/门后高毛利二次消费（高铁接站 & 万荣游玩） -->
   <section class="card">
     <div class="card-head">
       <div class="card-title">🎈 <span id="upsellTitle"></span></div>
@@ -949,7 +949,7 @@ const STORE_CONFIG = {
 const I18N = {
   zh: {
     demoBar: "免费体验预览样板 · 替换您的实拍与真实报价仅需 10 分钟",
-    heroSub: "5 语住客扫码助手：直订续住省 OTA 抽佣，24h AI 礼宾自动接站与代订万荣玩乐。",
+    heroSub: "5 语住客扫码助手：直订续住省 OTA 抽佣，24h AI 礼宾自动接站与代订万荣游玩。",
     otaLabel: "Booking / Agoda 续住",
     otaVal: "抽佣 15%–20%",
     otaNote: "平台抽成高，沟通慢",
@@ -968,7 +968,7 @@ const I18N = {
     honestNote: "注：页面不虚报实时空房，报价以老板最终确认单为准（支持 USD / 基普 LAK）。",
     btnSubmitAi: "🤖 发给 AI 礼宾核实",
     btnSubmitWa: "💬 直连 WhatsApp",
-    upsellTitle: "中老铁路接站 & 热门玩乐代订",
+    upsellTitle: "中老铁路接站 & 热门游玩代订",
     upsellTag: "高毛利二次消费",
     upsellDesc: "扫码即可用母语看透明参考价，一键预约高铁接站、热气球与蓝色泻湖。",
     askBtn: "问 AI / 预约",
@@ -1252,7 +1252,7 @@ function renderPage() {
   });
   sel.selectedIndex = prevIdx;
 
-  // 玩乐服务列表
+  // 游玩服务列表
   document.getElementById("upsellTitle").textContent = t.upsellTitle;
   document.getElementById("upsellTag").textContent = t.upsellTag;
   document.getElementById("upsellDesc").textContent = t.upsellDesc;
@@ -1545,7 +1545,7 @@ function runQuickScenario(id) {
       appendMsg("ai", aiTxt[currentLang]);
       renderOwnerCard({
         ownerSummary: {
-          zh: `【高毛利玩乐询单 · 语种: ${guestMemory.language}】\n需求：明天 2人「上午蓝色泻湖 + 下午日落热气球」\n提示：此类高毛利代订 1 单即可回本整月 AI 成本！\n回复 1 确认有位可订 / 回复 2 日落已满改日出班`,
+          zh: `【高毛利游玩询单 · 语种: ${guestMemory.language}】\n需求：明天 2人「上午蓝色泻湖 + 下午日落热气球」\n提示：此类高毛利代订 1 单即可回本整月 AI 成本！\n回复 1 确认有位可订 / 回复 2 日落已满改日出班`,
           lo: `【ແຈ້ງເຕືອນຈອງທົວລາຍໄດ້ສູງ · ${guestMemory.language}】\nລາຍລະອຽດ: ມື້ອື່ນ 2 ຄົນ ບລູລາກູນ + ບອນລູນຕອນແລງ\nຕອບ 1 ມີບ່ອນຫວ່າງ / ຕອບ 2 ຕອນແລງເຕັມ ປ່ຽນເປັນຕອນເຊົ້າ`,
           en: `[HIGH-MARGIN TOUR LEAD · ${guestMemory.language}]\nNeed: Tomorrow, 2 pax — Blue Lagoon + Sunset Hot Air Balloon\nReply 1 to Confirm Seats / Reply 2 if Sunset Full (Offer Sunrise)`
         },
@@ -1586,7 +1586,7 @@ function runQuickScenario(id) {
   }
 }
 
-/* 点击玩乐卡片 -> 唤醒 AI 对话 */
+/* 点击游玩卡片 -> 唤醒 AI 对话 */
 function triggerServiceInChat(key) {
   if (key === "pickup") runQuickScenario("late_pickup");
   else if (key === "balloon" || key === "lagoon") runQuickScenario("balloon");
@@ -1693,7 +1693,7 @@ function sendUserInput() {
     runQuickScenario("extend");
     return;
   }
-  if (/热气球|泻湖|玩乐|皮划艇|摩托|balloon|lagoon|tour|kayak|열기구|บอลลูน|ບອນລູນ/.test(lower)) {
+  if (/热气球|泻湖|游玩|玩乐|皮划艇|摩托|balloon|lagoon|tour|kayak|열기구|บอลลูน|ບອນລູນ/.test(lower)) {
     runQuickScenario("balloon");
     return;
   }
