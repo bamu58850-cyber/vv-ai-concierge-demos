@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Vangvieng Plaza Hotel · Direct Save 15% & 24h AI Concierge Preview</title>
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --surface: #FFFFFF;
+    --surface-soft: #F3EFE7;
+    --primary: #1B365D;
+    --primary-light: #2A4E80;
+    --primary-tint: #EBF1F8;
+    --accent: #C58B2B;
+    --accent-soft: #FBF4E6;
+    --text: #1E2421;
+    --text-muted: #5C6762;
+    --border: #E5DFD3;
+    --ok: #1E7E57;
+    --warn: #B8521A;
+    --shadow-sm: 0 2px 10px rgba(20, 61, 48, 0.06);
+    --shadow-md: 0 10px 28px rgba(20, 61, 48, 0.12);
+    --shadow-lg: 0 18px 46px rgba(17, 36, 29, 0.22);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", "Malgun Gothic", "Sukhumvit Set", "Noto Sans Lao", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding-bottom: 92px;
+  }
+
+  /* 顶部风险反转沙盒预览条 */
+  .demo-bar {
+    background: #1B2420;
+    color: #F4EFE6;
+    font-size: 12px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .demo-bar-text {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .demo-pill {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    letter-spacing: 0.3px;
+  }
+  .demo-bar-close {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #ddd;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 11px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* 主容器：手机端满宽，桌面端精致居中卡片流 */
+  .container {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 14px 14px 28px;
+  }
+
+  /* 语言切换条 */
+  .lang-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 14px;
+    overflow-x: auto;
+    gap: 4px;
+  }
+  .lang-btn {
+    flex: 1;
+    min-width: 58px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .lang-btn.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(20, 61, 48, 0.25);
+  }
+
+  /* Hero 头部卡片 */
+  .hero {
+    background: linear-gradient(145deg, #1B365D 0%, #274B7D 68%, #34609C 100%);
+    color: #fff;
+    border-radius: 22px;
+    padding: 22px 18px 20px;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -46px;
+    top: -46px;
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(217,107,39,0.28) 0%, rgba(217,107,39,0) 70%);
+    pointer-events: none;
+  }
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.14);
+    color: #F7FBF9;
+    backdrop-filter: blur(4px);
+  }
+  .badge-gold {
+    background: rgba(255, 206, 84, 0.2);
+    color: #FFE49E;
+  }
+  .hero h1 {
+    font-size: 24px;
+    line-height: 1.22;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    margin-bottom: 6px;
+  }
+  .hero-sub {
+    font-size: 13.5px;
+    color: rgba(255,255,255,0.88);
+    margin-bottom: 16px;
+  }
+
+  /* 省佣金直观对比条 */
+  .compare-box {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 9px;
+    margin-bottom: 16px;
+  }
+  .compare-item {
+    border-radius: 13px;
+    padding: 10px 11px;
+  }
+  .compare-ota {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.78);
+  }
+  .compare-direct {
+    background: #FFF9F3;
+    color: var(--text);
+    border: 2px solid #F6B283;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.16);
+  }
+  .compare-label {
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.85;
+    margin-bottom: 3px;
+  }
+  .compare-direct .compare-label { color: var(--accent); }
+  .compare-val {
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .compare-ota .compare-val { text-decoration: line-through; color: #FFBEB0; }
+  .compare-note { font-size: 11px; margin-top: 2px; opacity: 0.82; }
+
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+    text-decoration: none;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-accent { background: var(--accent); color: #fff; box-shadow: 0 6px 16px rgba(217,107,39,0.35); }
+  .btn-white { background: #fff; color: var(--primary); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-outline { background: var(--surface); color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-soft { background: var(--primary-tint); color: var(--primary); }
+
+  /* 通用卡片 */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .card-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .card-desc {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  /* 表单控件 */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .field label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .field input, .field select {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 13px;
+    background: #FCFBF9;
+    color: var(--text);
+    outline: none;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--primary);
+    background: #fff;
+  }
+  .honest-note {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    background: var(--surface-soft);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin: 10px 0 12px;
+  }
+
+  /* 高毛利玩乐与接站列表 */
+  .service-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .service-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 13px;
+    background: #FCFBF8;
+    border: 1px solid var(--border);
+  }
+  .service-info { flex: 1; min-width: 0; }
+  .service-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .service-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .service-price {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .service-btn {
+    border: none;
+    background: var(--primary-tint);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 11px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* 晚到与防迷路 */
+  .info-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .info-row {
+    display: flex;
+    gap: 10px;
+    background: var(--surface-soft);
+    border-radius: 11px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+  }
+  .info-icon { font-size: 16px; flex-shrink: 0; }
+
+  /* 前台扫码牌示意（给老板看商业工具属性） */
+  .qr-card {
+    background: linear-gradient(135deg, #FFFDF9 0%, #F5EFE4 100%);
+    border: 1.5px dashed #CBBBA2;
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .qr-mock {
+    width: 78px;
+    height: 78px;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    padding: 6px;
+  }
+  .qr-title { font-size: 14px; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+  .qr-desc { font-size: 12px; color: var(--text-muted); }
+
+  /* 离店邀好评区 */
+  .review-box {
+    background: var(--primary-tint);
+    border: 1px solid #C8E5D9;
+    border-radius: var(--radius);
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .review-title { font-size: 14.5px; font-weight: 800; color: var(--primary); margin-bottom: 2px; }
+  .review-sub { font-size: 12px; color: #355B4D; }
+
+  /* 右下角 24h AI 悬浮入口 */
+  .ai-fab {
+    position: fixed;
+    right: 16px;
+    bottom: 18px;
+    z-index: 60;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: var(--shadow-lg);
+    cursor: pointer;
+  }
+  .pulse-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #4CE09B;
+    box-shadow: 0 0 0 0 rgba(76,224,155,0.7);
+    animation: pulse 1.8s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(76,224,155,0.75); }
+    70% { box-shadow: 0 0 0 9px rgba(76,224,155,0); }
+    100% { box-shadow: 0 0 0 0 rgba(76,224,155,0); }
+  }
+
+  /* AI 礼宾 + 老板母语转单模拟抽屉 */
+  .chat-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 28, 23, 0.45);
+    z-index: 80;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .chat-backdrop.open { display: flex; }
+
+  .chat-panel {
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    background: var(--bg);
+    border-radius: 22px 22px 0 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
+  .chat-header {
+    background: var(--primary);
+    color: #fff;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .chat-header-left { display: flex; align-items: center; gap: 10px; }
+  .chat-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.16);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .chat-title { font-size: 14.5px; font-weight: 800; }
+  .chat-status { font-size: 11px; color: #B9EBD5; }
+  .chat-close {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: #fff;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  /* 快捷测试场景条 */
+  .quick-prompts {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 9px 12px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .q-chip {
+    border: 1px solid #D5E5DE;
+    background: var(--primary-tint);
+    color: var(--primary);
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 200px;
+  }
+  .msg {
+    max-width: 86%;
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-line;
+  }
+  .msg-ai {
+    align-self: flex-start;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+    color: var(--text);
+  }
+  .msg-user {
+    align-self: flex-end;
+    background: var(--primary);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .msg-tag {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 1px 6px;
+    border-radius: 6px;
+    margin-bottom: 4px;
+  }
+
+  /* AI 记忆胶囊展示栏 */
+  .memory-strip {
+    background: #FFFDF7;
+    border-top: 1px solid var(--border);
+    padding: 7px 12px;
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .mem-pill {
+    background: #F1ECE1;
+    color: #3E4843;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .mem-pill.highlight {
+    background: #FCE6D6;
+    color: #9A410E;
+  }
+
+  /* 老板端 WhatsApp 母语转单模拟卡片（杀手锏演示区） */
+  .owner-sim {
+    display: none;
+    background: #E9F6EE;
+    border-top: 2px solid #25A366;
+    padding: 11px 14px;
+  }
+  .owner-sim.show { display: block; }
+  .owner-sim-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    gap: 8px;
+  }
+  .owner-sim-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: #0E5C38;
+  }
+  .owner-lang-switch {
+    display: flex;
+    gap: 4px;
+  }
+  .ol-btn {
+    border: 1px solid #9BD3B7;
+    background: #fff;
+    color: #0E5C38;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .ol-btn.active { background: #147A4B; color: #fff; border-color: #147A4B; }
+  .owner-sim-body {
+    background: #fff;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12px;
+    color: #1F2B24;
+    border: 1px solid #C5E6D5;
+    margin-bottom: 8px;
+    white-space: pre-line;
+  }
+  .owner-sim-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .owner-btn-1 {
+    border: none;
+    background: #147A4B;
+    color: #fff;
+    padding: 8px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .owner-btn-2 {
+    border: 1px solid #C96A3B;
+    background: #FFF6F0;
+    color: #9E3E11;
+    padding: 8px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* 聊天输入栏 */
+  .chat-input-bar {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #fff;
+    border-top: 1px solid var(--border);
+  }
+  .chat-input-bar input {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-size: 13px;
+    outline: none;
+    background: #FCFBF9;
+  }
+  .chat-input-bar button {
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 999px;
+    padding: 0 16px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .footer-note {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    padding: 8px 6px 14px;
+  }
+</style>
+</head>
+<body>
+
+<!-- 风险反转顶部预览条 -->
+<div class="demo-bar" id="demoBar">
+  <div class="demo-bar-text">
+    <span class="demo-pill">PREVIEW</span>
+    <span id="demoBarText">免费体验预览样板 · 替换您的实拍与真实报价仅需 10 分钟</span>
+  </div>
+  <button class="demo-bar-close" onclick="document.getElementById('demoBar').style.display='none'">✕</button>
+</div>
+
+<div class="container">
+
+  <!-- 5 语实时切换栏 -->
+  <div class="lang-bar" role="tablist" aria-label="Language switcher">
+    <button class="lang-btn" data-lang="zh" onclick="setLang('zh')">🇨🇳 中文</button>
+    <button class="lang-btn active" data-lang="en" onclick="setLang('en')">🇬🇧 EN</button>
+    <button class="lang-btn" data-lang="ko" onclick="setLang('ko')">🇰🇷 한국어</button>
+    <button class="lang-btn" data-lang="th" onclick="setLang('th')">🇹🇭 ไทย</button>
+    <button class="lang-btn" data-lang="lo" onclick="setLang('lo')">🇱🇦 ລາວ</button>
+  </div>
+
+  <!-- Hero 省佣金首屏 -->
+  <section class="hero">
+    <div class="hero-badges">
+      <span class="badge badge-gold" id="storeRatingBadge">🏨 286 Google Reviews · Vang Vieng</span>
+      <span class="badge" id="heroLocationBadge">📍 Vang Vieng · Laos</span>
+    </div>
+    <h1 id="storeNameEl">Vangvieng Plaza Hotel</h1>
+    <p class="hero-sub" id="heroSub"></p>
+
+    <div class="compare-box">
+      <div class="compare-item compare-ota">
+        <div class="compare-label" id="otaLabel">Booking / Agoda</div>
+        <div class="compare-val" id="otaVal">+15%–20% Fee</div>
+        <div class="compare-note" id="otaNote"></div>
+      </div>
+      <div class="compare-item compare-direct">
+        <div class="compare-label" id="directLabel">Direct / Extend Here</div>
+        <div class="compare-val" id="directVal">Save ~15%</div>
+        <div class="compare-note" id="directNote"></div>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <a href="#directBook" class="btn btn-accent" id="heroBtnBook"></a>
+      <button class="btn btn-white" onclick="openChat()" id="heroBtnAi"></button>
+    </div>
+  </section>
+
+  <!-- 模块 1：免佣金续住 / 直订要素收集（不编造实时房态） -->
+  <section class="card" id="directBook">
+    <div class="card-head">
+      <div class="card-title">🛏️ <span id="bookTitle"></span></div>
+      <span class="card-tag" id="bookTag"></span>
+    </div>
+    <p class="card-desc" id="bookDesc"></p>
+
+    <div class="form-grid">
+      <div class="field">
+        <label id="lblCheckin"></label>
+        <input type="date" id="inCheckin" value="2026-12-20" />
+      </div>
+      <div class="field">
+        <label id="lblCheckout"></label>
+        <input type="date" id="inCheckout" value="2026-12-22" />
+      </div>
+      <div class="field">
+        <label id="lblRoom"></label>
+        <select id="inRoom"></select>
+      </div>
+      <div class="field">
+        <label id="lblGuests"></label>
+        <select id="inGuests">
+          <option value="1">1</option>
+          <option value="2" selected>2</option>
+          <option value="3">3</option>
+          <option value="4">4+</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="honest-note" id="honestNote"></div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <button class="btn btn-primary" onclick="submitDirectViaAi()" id="btnSubmitAi"></button>
+      <button class="btn btn-outline" onclick="openWhatsAppDirect()" id="btnSubmitWa"></button>
+    </div>
+  </section>
+
+  <!-- 模块 2：前台/门后高毛利二次消费（高铁接站 & 万荣玩乐） -->
+  <section class="card">
+    <div class="card-head">
+      <div class="card-title">🎈 <span id="upsellTitle"></span></div>
+      <span class="card-tag" id="upsellTag"></span>
+    </div>
+    <p class="card-desc" id="upsellDesc"></p>
+    <div class="service-list" id="serviceList"></div>
+  </section>
+
+  <!-- 模块 3：晚到入住 & 防迷路说明 -->
+  <section class="card">
+    <div class="card-head">
+      <div class="card-title">🧭 <span id="guideTitle"></span></div>
+    </div>
+    <div class="info-rows" id="guideRows"></div>
+  </section>
+
+  <!-- 模块 4：离店一键留 Google 好评（反哺地图排名） -->
+  <section class="review-box">
+    <div>
+      <div class="review-title" id="reviewTitle"></div>
+      <div class="review-sub" id="reviewSub"></div>
+    </div>
+    <button class="btn btn-primary" style="padding:10px 13px; font-size:12.5px; white-space:nowrap;" onclick="openReviewDemo()" id="reviewBtn"></button>
+  </section>
+
+  <!-- 模块 5：前台/门后打印扫码牌示意（给老板看实景落地） -->
+  <section class="qr-card">
+    <div class="qr-mock" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="64" height="64">
+        <rect x="4" y="4" width="18" height="18" rx="3" fill="none" stroke="#1B365D" stroke-width="4"/>
+        <rect x="10" y="10" width="6" height="6" fill="#1B365D"/>
+        <rect x="42" y="4" width="18" height="18" rx="3" fill="none" stroke="#1B365D" stroke-width="4"/>
+        <rect x="48" y="10" width="6" height="6" fill="#1B365D"/>
+        <rect x="4" y="42" width="18" height="18" rx="3" fill="none" stroke="#1B365D" stroke-width="4"/>
+        <rect x="10" y="48" width="6" height="6" fill="#1B365D"/>
+        <rect x="28" y="8" width="6" height="6" fill="#C58B2B"/>
+        <rect x="28" y="20" width="8" height="6" fill="#1B365D"/>
+        <rect x="8" y="28" width="8" height="6" fill="#1B365D"/>
+        <rect x="24" y="30" width="12" height="12" rx="2" fill="#C58B2B"/>
+        <rect x="42" y="28" width="14" height="6" fill="#1B365D"/>
+        <rect x="30" y="48" width="10" height="10" fill="#1B365D"/>
+        <rect x="46" y="42" width="12" height="16" rx="2" fill="#1B365D"/>
+      </svg>
+    </div>
+    <div>
+      <div class="qr-title" id="qrTitle"></div>
+      <div class="qr-desc" id="qrDesc"></div>
+    </div>
+  </section>
+
+  <div class="footer-note" id="footerNote"></div>
+</div>
+
+<!-- 右下角 24h AI 礼宾悬浮按钮 -->
+<button class="ai-fab" onclick="openChat()">
+  <span class="pulse-dot"></span>
+  <span id="fabLabel">24h AI 礼宾演示</span>
+</button>
+
+<!-- 24h AI 礼宾 + 老板端母语一键转单模拟器 -->
+<div class="chat-backdrop" id="chatBackdrop" onclick="if(event.target===this) closeChat()">
+  <div class="chat-panel" role="dialog" aria-modal="true">
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <div class="chat-avatar">AI</div>
+        <div>
+          <div class="chat-title" id="chatHeaderTitle"></div>
+          <div class="chat-status" id="chatHeaderStatus"></div>
+        </div>
+      </div>
+      <button class="chat-close" onclick="closeChat()">✕</button>
+    </div>
+
+    <!-- 4 个一键体验场景 -->
+    <div class="quick-prompts" id="quickPrompts"></div>
+
+    <!-- 对话内容区 -->
+    <div class="chat-messages" id="chatMessages"></div>
+
+    <!-- AI 客人记忆 6 字段胶囊条 -->
+    <div class="memory-strip" id="memoryStrip"></div>
+
+    <!-- 老板端 WhatsApp 母语简报卡片（模拟） -->
+    <div class="owner-sim" id="ownerSim">
+      <div class="owner-sim-head">
+        <span class="owner-sim-title" id="ownerSimTitle">📲 老板手机收到（母语转单模拟）</span>
+        <div class="owner-lang-switch">
+          <button class="ol-btn" data-ol="zh" onclick="setOwnerLang('zh')">中文</button>
+          <button class="ol-btn" data-ol="lo" onclick="setOwnerLang('lo')">ລາວ</button>
+          <button class="ol-btn active" data-ol="en" onclick="setOwnerLang('en')">EN</button>
+        </div>
+      </div>
+      <div class="owner-sim-body" id="ownerSimBody"></div>
+      <div class="owner-sim-actions">
+        <button class="owner-btn-1" onclick="ownerReply(1)" id="ownerBtn1">回 1 · 确认接单</button>
+        <button class="owner-btn-2" onclick="ownerReply(2)" id="ownerBtn2">回 2 · 已满/改时段</button>
+      </div>
+    </div>
+
+    <!-- 自由输入框 -->
+    <div class="chat-input-bar">
+      <input type="text" id="chatInput" placeholder="输入问题测试（如：接站、续住、热气球、晚到）..." onkeydown="if(event.key==='Enter') sendUserInput()" />
+      <button onclick="sendUserInput()" id="chatSendBtn">发送</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   STORE_CONFIG · 10 分钟批产换皮配置区
+   换下一家万荣酒店/客栈/酒店时，只需修改下方配置并另存为新 HTML 即可！
+============================================================================ */
+const STORE_CONFIG = {
+  id: "vv_163_vangvieng_plaza",
+  name: "Vangvieng Plaza Hotel",
+  rating: "3.6",
+  reviewCount: 286,
+  whatsappRaw: "8562095577235", // 来自 01_酒店民宿餐饮_独立试点名单.csv #163
+  whatsappDisplay: "+856 20 95 577 235",
+  stationDistance: "4.5 km / 15 min",
+  // 以下为示例价格（上线前 10 分钟替换为门店真实价目表）
+  rooms: [
+    { id: "std_dbl",  usd: 28, lak: "600,000", label: { zh: "标准大床房（示例 $28/晚）", en: "Standard Double Room (Sample $28/nt)", ko: "스탠다드 더블룸 (예시 $28/박)", th: "ห้องมาตรฐานเตียงเดี่ยว (ตัวอย่าง $28/คืน)", lo: "ຫ້ອງມາດຕະຖານຕຽງດ່ຽວ (ຕົວຢ່າງ $28/ຄືນ)" } },
+    { id: "dlx_twin",  usd: 35, lak: "750,000", label: { zh: "豪华双床房（示例 $35/晚）", en: "Deluxe Twin Room (Sample $35/nt)", ko: "디럭스 트윈룸 (예시 $35/박)", th: "ห้องดีลักซ์เตียงคู่ (ตัวอย่าง $35/คืน)", lo: "ຫ້ອງດີລັກຕຽງຄູ່ (ຕົວຢ່າງ $35/ຄືນ)" } },
+    { id: "fam_suite",  usd: 48, lak: "1,020,000", label: { zh: "家庭景观套房（示例 $48/晚）", en: "Family Mountain Suite (Sample $48/nt)", ko: "패밀리 마운틴 스위트 (예시 $48/박)", th: "ห้องสวีทครอบครัววิวภูเขา (ตัวอย่าง $48/คืน)", lo: "ຫ້ອງສະວີດຄອບຄົວວິວພູ (ຕົວຢ່າງ $48/ຄືນ)" } }
+  ],
+  services: [
+    {
+      key: "pickup",
+      icon: "🚄",
+      price: "$6–$10 / 130,000–210,000 LAK",
+      title: { zh: "中老铁路万荣站接送（Tuk-Tuk / 空调车）", en: "Vang Vieng Train Station Pickup", ko: "방비엥 기차역 픽업 (툭툭/밴)", th: "รถรับ-ส่งสถานีรถไฟวังเวียง", lo: "ລົດຮັບ-ສົ່ງສະຖານີລົດໄຟວັງວຽງ" },
+      sub: { zh: "距高铁站约 15 分钟，司机举牌直达门前", en: "15 mins from railway station, door-to-door", ko: "역에서 15분, 숙소 앞까지 직행", th: "ห่างจากสถานี 15 นาที ส่งถึงหน้าที่พัก", lo: "ຫ່າງຈາກສະຖານີ 15 ນາທີ ຮັບສົ່ງເຖິງໜ້າທີ່ພັກ" }
+    },
+    {
+      key: "balloon",
+      icon: "🎈",
+      price: "$95–$115 (Sample / 示例)",
+      title: { zh: "日出 / 日落热气球（含门前接送）", en: "Sunrise / Sunset Hot Air Balloon", ko: "일출 / 일몰 열기구 (픽업 포함)", th: "บอลลูนชมพระอาทิตย์ขึ้น/ตก", lo: "ບອນລູນຊົມຕາເວັນຂຶ້ນ/ຕົກ" },
+      sub: { zh: "含接送与保险，名额紧俏建议提前 1 天锁位", en: "Includes transfer; book 1 day ahead", ko: "숙소 픽업 포함, 하루 전 예약 권장", th: "รวมรถรับส่ง แนะนำจองล่วงหน้า 1 วัน", lo: "ລວມລົດຮັບສົ່ງ ແນະນຳຈອງລ່ວງໜ້າ 1 ມື້" }
+    },
+    {
+      key: "lagoon",
+      icon: "💧",
+      price: "$12–$20 / person (Sample / 示例)",
+      title: { zh: "蓝色泻湖 1/2/3 + 溶洞半日/一日游", en: "Blue Lagoon 1/2/3 & Cave Tour", ko: "블루라군 1/2/3 & 동굴 투어", th: "ทัวร์บลูลากูน 1/2/3 และถ้ำ", lo: "ທົວບລູລາກູນ 1/2/3 ແລະ ຖ້ຳ" },
+      sub: { zh: "可拼车或包车，避开人流高峰路线建议", en: "Shared or private van, quiet route tips", ko: "조인/단독 선택 가능", th: "เลือกจอยทัวร์หรือเหมาคันได้", lo: "ເລືອກແບບຈອຍ ຫຼື ເໝົາຄັນໄດ້" }
+    },
+    {
+      key: "kayak",
+      icon: "🛶",
+      price: "$10–$18 / person (Sample / 示例)",
+      title: { zh: "南松河皮划艇 & 租摩托车", en: "Nam Song Kayaking & Motorbike Rental", ko: "남송강 카약 & 오토바이 대여", th: "พายเรือคายัคน้ำซอง & เช่ามอเตอร์ไซค์", lo: "ພາຍເຮືອຄາຍັກນ້ຳຊອງ & ເຊົ່າລົດຈັກ" },
+      sub: { zh: "前台直约，省去街头比价与沟通麻烦", en: "Direct front-desk booking, transparent rate", ko: "프런트 직예약, 투명한 요금", th: "จองตรงที่ฟรอนต์ ราคาชัดเจน", lo: "ຈອງໂດຍກົງທີ່ຟຣອນ ລາຄາຊັດເຈນ" }
+    }
+  ]
+};
+
+/* ============================================================================
+   5 语界面字典 (zh / en / ko / th / lo)
+============================================================================ */
+const I18N = {
+  zh: {
+    demoBar: "免费体验预览样板 · 替换您的实拍与真实报价仅需 10 分钟",
+    heroSub: "5 语住客扫码助手：直订续住省 OTA 抽佣，24h AI 礼宾自动接站与代订万荣玩乐。",
+    otaLabel: "Booking / Agoda 续住",
+    otaVal: "抽佣 15%–20%",
+    otaNote: "平台抽成高，沟通慢",
+    directLabel: "店内扫码直订 / 续住",
+    directVal: "直省约 15%",
+    directNote: "直连前台，确认更快",
+    heroBtnBook: "🛏️ 免佣金直订/续住",
+    heroBtnAi: "🤖 体验 24h AI 礼宾",
+    bookTitle: "免佣金直订 / 住客续住",
+    bookTag: "省 15% OTA 费",
+    bookDesc: "填好基本需求，AI 自动整理成老板母语卡片发送核实，零沟通障碍。",
+    lblCheckin: "入住日期",
+    lblCheckout: "退房日期",
+    lblRoom: "客房房型（示例价）",
+    lblGuests: "人数",
+    honestNote: "注：页面不虚报实时空房，报价以老板最终确认单为准（支持 USD / 基普 LAK）。",
+    btnSubmitAi: "🤖 发给 AI 礼宾核实",
+    btnSubmitWa: "💬 直连 WhatsApp",
+    upsellTitle: "中老铁路接站 & 热门玩乐代订",
+    upsellTag: "高毛利二次消费",
+    upsellDesc: "扫码即可用母语看透明参考价，一键预约高铁接站、热气球与蓝色泻湖。",
+    askBtn: "问 AI / 预约",
+    guideTitle: "晚到入住 & 防迷路指南",
+    guides: [
+      { icon: "🚄", text: "万荣高铁站至本店约 4.5 公里（车程约 15 分钟），建议提前 1 天预约接站免议价。" },
+      { icon: "🌙", text: "22:00 后晚到入住：提前告知车次/到达时间，AI 礼宾会发送晚间门锁与取钥匙指引。" },
+      { icon: "🎒", text: "支持免费寄存行李、下一站去琅勃拉邦/万象高铁站送站预约。" }
+    ],
+    reviewTitle: "住得舒心？顺手留个 Google 评价",
+    reviewSub: "离店 2 小时 AI 自动发个性化感谢与直达评价入口，持续拉高地图评分。",
+    reviewBtn: "⭐ 模拟邀好评",
+    qrTitle: "配套交付：前台 / 房门后打印级扫码牌",
+    qrDesc: "住客躺床上扫码就能看 5 语攻略、续住省佣金、半夜问路和订热气球，老板不用熬夜盯手机。",
+    footerNote: "本页面为万荣酒店 24h 多语 AI 礼宾独立试点预览样板 · 实拍照片与真实报价 10 分钟替换上线",
+    fabLabel: "24h AI 礼宾演示",
+    chatHeaderTitle: "24h 多语种 AI 礼宾",
+    chatHeaderStatus: "在线 · 自动切换 中/英/韩/泰/老挝语",
+    chatPlaceholder: "输入测试（如：晚到接站、续住、热气球）...",
+    chatSend: "发送",
+    welcome: "你好！欢迎来到 Vangvieng Plaza Hotel。\n我可以 24 小时帮你查路线、安排万荣高铁站接站、续住直订（省 OTA 抽佣）或代订热气球/蓝色泻湖。\n\n你可以直接点上方快捷场景，体验「游客多语咨询 → 老板母语回 1/2 确认」全过程！",
+    quick: [
+      { id: "late_pickup", label: "🚄 23:00动车晚到要接站" },
+      { id: "extend", label: "🛏️ 续住2晚直订省15%" },
+      { id: "balloon", label: "🎈 明天日落热气球+泻湖" },
+      { id: "directions", label: "📍 晚到怎么拿钥匙/路线" }
+    ]
+  },
+  en: {
+    demoBar: "Free Preview Demo · Swap in your real photos & rates in 10 mins",
+    heroSub: "5-language guest helper: direct extensions without OTA fees, plus 24h AI pickup & tour booking.",
+    otaLabel: "Booking / Agoda",
+    otaVal: "15%–20% Fee",
+    otaNote: "High OTA commission",
+    directLabel: "Direct / Extend Here",
+    directVal: "Save ~15%",
+    directNote: "Direct to front desk",
+    heroBtnBook: "🛏️ Direct / Extend",
+    heroBtnAi: "🤖 Try 24h AI Helper",
+    bookTitle: "Direct Booking / Stay Extension",
+    bookTag: "No OTA Fee",
+    bookDesc: "Fill in your dates and room type — AI translates and sends a quick confirm card to the owner.",
+    lblCheckin: "Check-in",
+    lblCheckout: "Check-out",
+    lblRoom: "Room Type (Sample Rate)",
+    lblGuests: "Guests",
+    honestNote: "Note: Live room count is always verified by the owner first. Final rates confirmed in USD / LAK.",
+    btnSubmitAi: "🤖 Verify via AI",
+    btnSubmitWa: "💬 WhatsApp Direct",
+    upsellTitle: "Train Station Pickup & Vang Vieng Tours",
+    upsellTag: "Front-Desk Extras",
+    upsellDesc: "Clear reference prices in 5 languages — book railway transfer, hot air balloon, or Blue Lagoon.",
+    askBtn: "Ask AI / Book",
+    guideTitle: "Late Check-in & Arrival Guide",
+    guides: [
+      { icon: "🚄", text: "About 4.5 km (15 mins) from Vang Vieng Railway Station. Pre-book pickup to skip haggling." },
+      { icon: "🌙", text: "Arriving after 22:00? Share your train ETA and our AI sends clear late key/door instructions." },
+      { icon: "🎒", text: "Luggage storage available; we also arrange drop-offs for Luang Prabang / Vientiane trains." }
+    ],
+    reviewTitle: "Enjoyed your stay? Leave a quick Google Review",
+    reviewSub: "AI sends a friendly checkout review link 2 hours after departure to grow your Google score.",
+    reviewBtn: "⭐ Preview Review",
+    qrTitle: "Included: Printable Front-Desk / Room-Door QR Stand",
+    qrDesc: "Guests scan in-room to extend directly, ask late-night questions, and book tours in their own language.",
+    footerNote: "Preview template for Vang Vieng Hotels · Your real photos & rates swapped in 10 minutes",
+    fabLabel: "24h AI Concierge",
+    chatHeaderTitle: "24h Multilingual AI Concierge",
+    chatHeaderStatus: "Online · Auto CN / EN / KR / TH / LO",
+    chatPlaceholder: "Type a test (pickup, extend, balloon, late check-in)...",
+    chatSend: "Send",
+    welcome: "Hi! Welcome to Vangvieng Plaza Hotel.\nI'm available 24/7 for directions, railway station pickup, direct stay extensions (no OTA fee), and tours.\n\nTap any quick button above to see how AI translates guest requests for the owner to confirm with '1' or '2'.",
+    quick: [
+      { id: "late_pickup", label: "🚄 23:00 Train Pickup" },
+      { id: "extend", label: "🛏️ Extend 2 Nights Direct" },
+      { id: "balloon", label: "🎈 Sunset Balloon + Lagoon" },
+      { id: "directions", label: "📍 Late Check-in & Map" }
+    ]
+  },
+  ko: {
+    demoBar: "무료 체험 프리뷰 · 실제 사진과 요금으로 10분 만에 교체 가능",
+    heroSub: "5개 국어 투숙객 도우미: 수수료 없는 연장 예약, 24시간 기차역 픽업 및 액티비티 예약.",
+    otaLabel: "부킹 / 아고다",
+    otaVal: "수수료 15%–20%",
+    otaNote: "플랫폼 수수료 부담",
+    directLabel: "숙소 직예약 / 연박",
+    directVal: "약 15% 절약",
+    directNote: "프런트 바로 확인",
+    heroBtnBook: "🛏️ 수수료 없이 연박",
+    heroBtnAi: "🤖 24시간 AI 컨시어지",
+    bookTitle: "직접 예약 / 연박 신청",
+    bookTag: "OTA 수수료 절감",
+    bookDesc: "날짜와 인원을 입력하면 AI가 사장님께 바로 번역 전달해 빠르게 확인해 드립니다.",
+    lblCheckin: "체크인",
+    lblCheckout: "체크아웃",
+    lblRoom: "객실 타입 (예시 요금)",
+    lblGuests: "인원",
+    honestNote: "안내: 실시간 잔여 객실은 사장님 확인 후 확정됩니다 (USD / LAK 결제 가능).",
+    btnSubmitAi: "🤖 AI로 빈방 확인",
+    btnSubmitWa: "💬 왓츠앱 문의",
+    upsellTitle: "방비엥 기차역 픽업 & 인기 투어",
+    upsellTag: "투숙객 추천",
+    upsellDesc: "흥정 없이 투명한 요금으로 기차역 픽업, 열기구, 블루라군을 한국어로 바로 예약하세요.",
+    askBtn: "AI 문의 / 예약",
+    guideTitle: "심야 체크인 & 찾아오시는 길",
+    guides: [
+      { icon: "🚄", text: "방비엥 기차역에서 약 4.5km (차량 15분). 사전 픽업 예약 시 숙소 앞까지 편하게 이동." },
+      { icon: "🌙", text: "밤 22:00 이후 도착 시 기차 도착 시간을 알려주시면 셀프 체크인 안내를 드립니다." },
+      { icon: "🎒", text: "무료 짐 보관 가능 및 루앙프라방/비엔티안 기차역 샌딩 예약 지원." }
+    ],
+    reviewTitle: "만족스러우셨나요? 구글 리뷰를 남겨주세요",
+    reviewSub: "체크아웃 2시간 후 AI가 맞춤 감사 인사와 구글 리뷰 링크를 자동 전송합니다.",
+    reviewBtn: "⭐ 리뷰 안내 보기",
+    qrTitle: "제공 혜택: 프런트/객실문 부착용 QR 스탠드",
+    qrDesc: "투숙객이 방에서 QR만 스캔해 한국어로 연박·픽업·열기구를 예약할 수 있습니다.",
+    footerNote: "방비엥 호텔 AI 컨시어지 프리뷰 · 실제 사진/가격 10분 교체",
+    fabLabel: "24시간 AI 도우미",
+    chatHeaderTitle: "24시간 다국어 AI 컨시어지",
+    chatHeaderStatus: "온라인 · 한/중/영/태/라오 자동 대응",
+    chatPlaceholder: "메시지 입력 (픽업, 연박, 열기구, 심야체크인)...",
+    chatSend: "전송",
+    welcome: "안녕하세요! Vangvieng Plaza Hotel입니다.\n기차역 픽업, 수수료 없는 연박 예약, 열기구/블루라군 투어를 24시간 한국어로 도와드립니다.\n\n위 버튼을 눌러 사장님 번역 알림 데모를 체험해 보세요!",
+    quick: [
+      { id: "late_pickup", label: "🚄 23:00 기차역 픽업" },
+      { id: "extend", label: "🛏️ 2박 연박 직예약" },
+      { id: "balloon", label: "🎈 일몰 열기구+블루라군" },
+      { id: "directions", label: "📍 심야 체크인 안내" }
+    ]
+  },
+  th: {
+    demoBar: "ตัวอย่างทดลองฟรี · เปลี่ยนรูปและราคาจริงของร้านคุณได้ใน 10 นาที",
+    heroSub: "ผู้ช่วยแขก 5 ภาษา: ต่อห้องตรงไม่เสียค่าคอม OTA พร้อม AI 24 ชม. จองรถรับส่งและทัวร์",
+    otaLabel: "Booking / Agoda",
+    otaVal: "ค่าคอม 15%–20%",
+    otaNote: "หักค่าคอมมิชชันสูง",
+    directLabel: "จองตรง / ต่อคืนที่นี่",
+    directVal: "ประหยัด ~15%",
+    directNote: "ส่งตรงถึงฟรอนต์",
+    heroBtnBook: "🛏️ จองตรงไม่เสียค่าคอม",
+    heroBtnAi: "🤖 ลองคุยกับ AI 24 ชม.",
+    bookTitle: "จองตรง / ขอพักต่อ (ไม่ผ่านเอเจนต์)",
+    bookTag: "ประหยัด 15%",
+    bookDesc: "กรอกวันเข้าพัก AI จะแปลและส่งให้เจ้าของที่พักกดยืนยันได้ทันที",
+    lblCheckin: "เช็คอิน",
+    lblCheckout: "เช็คเอาท์",
+    lblRoom: "ประเภทห้อง (ราคาตัวอย่าง)",
+    lblGuests: "จำนวนคน",
+    honestNote: "หมายเหตุ: ห้องว่างและราคาสุทธิยืนยันโดยเจ้าของที่พักก่อนชำระเงิน (USD / กีบ LAK)",
+    btnSubmitAi: "🤖 ให้ AI เช็คห้อง",
+    btnSubmitWa: "💬 แชท WhatsApp",
+    upsellTitle: "รถรับส่งสถานีรถไฟ & ทัวร์ยอดฮิตวังเวียง",
+    upsellTag: "บริการเสริมยอดนิยม",
+    upsellDesc: "ดูราคาชัดเจนเป็นภาษาไทย จองรถรับส่งสถานีรถไฟ บอลลูน และบลูลากูนได้ตลอด 24 ชม.",
+    askBtn: "ถาม AI / จอง",
+    guideTitle: "เช็คอินดึก & การเดินทาง",
+    guides: [
+      { icon: "🚄", text: "ห่างจากสถานีรถไฟวังเวียงประมาณ 4.5 กม. (15 นาที) จองรถรับส่งล่วงหน้าได้ไม่ต้องต่อราคา" },
+      { icon: "🌙", text: "มาถึงหลัง 22:00 น. แจ้งเวลารถไฟไว้ AI จะส่งวิธีรับกุญแจและแผนที่ให้ทันที" },
+      { icon: "🎒", text: "มีบริการฝากกระเป๋า และจองรถไปส่งสถานีรถไฟเพื่อไปหลวงพระบาง/เวียงจันทน์" }
+    ],
+    reviewTitle: "พักสบายไหมคะ? ฝากรีวิวบน Google ให้เราด้วย",
+    reviewSub: "หลังเช็คเอาท์ 2 ชม. AI ส่งลิงก์รีวิว Google ให้อัตโนมัติ ช่วยเพิ่มคะแนนร้าน",
+    reviewBtn: "⭐ ตัวอย่างชวนรีวิว",
+    qrTitle: "แถมฟรี: ป้าย QR ตั้งฟรอนต์และหลังประตูห้อง",
+    qrDesc: "แขกสแกนจองต่อห้อง ถามทางตอนดึก และจองบอลลูนได้เองเป็นภาษาของตัวเอง",
+    footerNote: "ตัวอย่างพรีวิว AI Concierge สำหรับโรงแรมวังเวียง · เปลี่ยนข้อมูลจริงใน 10 นาที",
+    fabLabel: "AI ตอบแชท 24 ชม.",
+    chatHeaderTitle: "AI ตอบแชทแขก 5 ภาษา 24 ชม.",
+    chatHeaderStatus: "ออนไลน์ · จีน/อังกฤษ/เกาหลี/ไทย/ลาว",
+    chatPlaceholder: "พิมพ์ทดสอบ (รถรับส่ง, ต่อห้อง, บอลลูน)...",
+    chatSend: "ส่ง",
+    welcome: "สวัสดีค่ะ ยินดีต้อนรับสู่ Vangvieng Plaza Hotel\nAI พร้อมช่วยตอบเรื่องรถรับส่งสถานีรถไฟ ต่อห้องไม่เสียค่าคอม และจองบอลลูนตลอด 24 ชม.\n\nลองกดปุ่มด้านบนเพื่อดูตัวอย่างการแปลส่งเจ้าของที่พักได้เลยค่ะ!",
+    quick: [
+      { id: "late_pickup", label: "🚄 รับสถานีรถไฟ 23:00" },
+      { id: "extend", label: "🛏️ พักต่อ 2 คืนราคาตรง" },
+      { id: "balloon", label: "🎈 บอลลูน+บลูลากูนพรุ่งนี้" },
+      { id: "directions", label: "📍 วิธีเช็คอินหลัง 22:00" }
+    ]
+  },
+  lo: {
+    demoBar: "ຕົວຢ່າງທົດລອງຟຣີ · ປ່ຽນຮູບ ແລະ ລາຄາຈິງຂອງຮ້ານທ່ານພາຍໃນ 10 ນາທີ",
+    heroSub: "ຜູ້ຊ່ວຍແຂກ 5 ພາສາ: ຕໍ່ຫ້ອງໂດຍກົງປະຢັດຄ່າຄອມ OTA + AI 24 ຊົ່ວໂມງ ຮັບຈອງລົດ ແລະ ທົວ",
+    otaLabel: "Booking / Agoda",
+    otaVal: "ຄ່າຄອມ 15%–20%",
+    otaNote: "ຖືກຫັກຄ່າຄອມສູງ",
+    directLabel: "ຈອງໂດຍກົງ / ພັກຕໍ່",
+    directVal: "ປະຢັດ ~15%",
+    directNote: "ສົ່ງກົງຫາຟຣອນ",
+    heroBtnBook: "🛏️ ຈອງໂດຍກົງປະຢັດຄ່າຄອມ",
+    heroBtnAi: "🤖 ລອງໃຊ້ AI 24 ຊົ່ວໂມງ",
+    bookTitle: "ຈອງໂດຍກົງ / ຂໍພັກຕໍ່",
+    bookTag: "ບໍ່ເສຍຄ່າຄອມ",
+    bookDesc: "ປ້ອນວັນທີ ແລະ ຈຳນວນຄົນ AI ຈະແປເປັນພາສາລາວສົ່ງໃຫ້ເຈົ້າຂອງກົດຢືນຢັນ.",
+    lblCheckin: "ວັນເຂົ້າພັກ",
+    lblCheckout: "ວັນອອກ",
+    lblRoom: "ປະເພດຫ້ອງ (ລາຄາຕົວຢ່າງ)",
+    lblGuests: "ຈຳນວນຄົນ",
+    honestNote: "ໝາຍເຫດ: ຫ້ອງຫວ່າງ ແລະ ລາຄາສຸດທ້າຍຈະຢືນຢັນໂດຍເຈົ້າຂອງທີ່ພັກ (USD / LAK).",
+    btnSubmitAi: "🤖 ໃຫ້ AI ກວດຫ້ອງ",
+    btnSubmitWa: "💬 ແຊັດ WhatsApp",
+    upsellTitle: "ລົດຮັບ-ສົ່ງສະຖານີລົດໄຟ & ທົວວັງວຽງ",
+    upsellTag: "ເພີ່ມລາຍໄດ້ໜ້າຮ້ານ",
+    upsellDesc: "ແຂກສະແກນເບິ່ງລາຄາເປັນພາສາຕົນເອງ ຈອງລົດຮັບສະຖານີລົດໄຟ, ບອນລູນ ແລະ ບລູລາກູນໄດ້ທັນທີ.",
+    askBtn: "ຖາມ AI / ຈອງ",
+    guideTitle: "ເຊັກອິນເດິກ & ການເດີນທາງ",
+    guides: [
+      { icon: "🚄", text: "ຫ່າງຈາກສະຖານີລົດໄຟວັງວຽງປະມານ 4.5 ກມ (15 ນາທີ) ສາມາດຈອງລົດຮັບລ່ວງໜ້າໄດ້." },
+      { icon: "🌙", text: "ມາຮອດຫຼັງ 22:00 ແຈ້ງເວລາລົດໄຟໄວ້ AI ຈະສົ່ງຂໍ້ມູນຮັບກະແຈໃຫ້ທັນທີ." },
+      { icon: "🎒", text: "ຝາກກະເປົາໄດ້ ແລະ ຈອງລົດສົ່ງສະຖານີໄປຫຼວງພະບາງ/ວຽງຈັນ." }
+    ],
+    reviewTitle: "ພັກສະບາຍບໍ? ຝາກຣີວິວ Google ໃຫ້ແດ່",
+    reviewSub: "ຫຼັງເຊັກເອົາ 2 ຊົ່ວໂມງ AI ສົ່ງລິ້ງຣີວິວ Google ອັດຕະໂນມັດ ຊ່ວຍດຶງຄະແນນຮ້ານ.",
+    reviewBtn: "⭐ ເບິ່ງຕົວຢ່າງ",
+    qrTitle: "ແຖມຟຣີ: ປ້າຍ QR ຕັ້ງໂຕະຕ້ອນຮັບ ແລະ ຫຼັງປະຕູຫ້ອງ",
+    qrDesc: "ແຂກສະແກນຕໍ່ຫ້ອງ, ຖາມທາງຕອນເດິກ ແລະ ຈອງບອນລູນໄດ້ເອງ ເຈົ້າຂອງບໍ່ຕ້ອງອົດນອນຕອບແຊັດ.",
+    footerNote: "ຕົວຢ່າງພຣີວິວ AI 24 ຊົ່ວໂມງ ສຳລັບໂຮງແຮມວັງວຽງ · ປ່ຽນຂໍ້ມູນຈິງໃນ 10 ນາທີ",
+    fabLabel: "AI ຊ່ວຍຕອບ 24 ຊົ່ວໂມງ",
+    chatHeaderTitle: "AI ຕອບແຂກ 5 ພາສາ 24 ຊົ່ວໂມງ",
+    chatHeaderStatus: "ອອນລາຍ · ຈີນ/ອັງກິດ/ເກົາຫຼີ/ໄທ/ລາວ",
+    chatPlaceholder: "ພິມທົດສອບ (ລົດຮັບ, ຕໍ່ຫ້ອງ, ບອນລູນ)...",
+    chatSend: "ສົ່ງ",
+    welcome: "ສະບາຍດີ! ຍິນດີຕ້ອນຮັບສູ່ Vangvieng Plaza Hotel.\nAI ພ້ອມຊ່ວຍຕອບເລື່ອງລົດຮັບສະຖານີລົດໄຟ, ຕໍ່ຫ້ອງປະຢັດຄ່າຄອມ ແລະ ຈອງທົວ 24 ຊົ່ວໂມງ.\n\nລອງກົດປຸ່ມດ້ານເທິງເພື່ອເບິ່ງການແປສົ່ງເຈົ້າຂອງຮ້ານກົດ 1 ຫຼື 2 ຢືນຢັນ!",
+    quick: [
+      { id: "late_pickup", label: "🚄 ລົດຮັບ 23:00" },
+      { id: "extend", label: "🛏️ ພັກຕໍ່ 2 ຄືນ" },
+      { id: "balloon", label: "🎈 ບອນລູນ + ບລູລາກູນ" },
+      { id: "directions", label: "📍 ເຊັກອິນຫຼັງ 22:00" }
+    ]
+  }
+};
+
+/* ============================================================================
+   应用状态 & 记忆对象 (严格内置 next_destination 跨城导流字段)
+============================================================================ */
+const _urlLang = new URLSearchParams(window.location.search).get("lang"); let currentLang = (["en","zh","ko","th","lo"].includes(_urlLang) ? _urlLang : "en");
+let ownerLang = "en";
+let pendingScenario = null;
+
+const guestMemory = {
+  language: "en",
+  party_profile: "待识别",
+  arrival_transport: "待识别",
+  open_intents: [],
+  next_destination: "待识别"
+};
+
+function renderPage() {
+  const t = I18N[currentLang];
+  document.getElementById("demoBarText").textContent = t.demoBar;
+  document.getElementById("storeNameEl").textContent = STORE_CONFIG.name;
+  document.getElementById("storeRatingBadge").textContent = `🏨 ${STORE_CONFIG.reviewCount} Google Reviews · Vang Vieng`;
+  document.getElementById("heroSub").textContent = t.heroSub;
+  document.getElementById("otaLabel").textContent = t.otaLabel;
+  document.getElementById("otaVal").textContent = t.otaVal;
+  document.getElementById("otaNote").textContent = t.otaNote;
+  document.getElementById("directLabel").textContent = t.directLabel;
+  document.getElementById("directVal").textContent = t.directVal;
+  document.getElementById("directNote").textContent = t.directNote;
+  document.getElementById("heroBtnBook").textContent = t.heroBtnBook;
+  document.getElementById("heroBtnAi").textContent = t.heroBtnAi;
+
+  document.getElementById("bookTitle").textContent = t.bookTitle;
+  document.getElementById("bookTag").textContent = t.bookTag;
+  document.getElementById("bookDesc").textContent = t.bookDesc;
+  document.getElementById("lblCheckin").textContent = t.lblCheckin;
+  document.getElementById("lblCheckout").textContent = t.lblCheckout;
+  document.getElementById("lblRoom").textContent = t.lblRoom;
+  document.getElementById("lblGuests").textContent = t.lblGuests;
+  document.getElementById("honestNote").textContent = t.honestNote;
+  document.getElementById("btnSubmitAi").textContent = t.btnSubmitAi;
+  document.getElementById("btnSubmitWa").textContent = t.btnSubmitWa;
+
+  // 房型下拉
+  const sel = document.getElementById("inRoom");
+  const prevIdx = sel.selectedIndex >= 0 ? sel.selectedIndex : 0;
+  sel.innerHTML = "";
+  STORE_CONFIG.rooms.forEach(r => {
+    const opt = document.createElement("option");
+    opt.value = r.id;
+    opt.textContent = r.label[currentLang] || r.label.en;
+    sel.appendChild(opt);
+  });
+  sel.selectedIndex = prevIdx;
+
+  // 玩乐服务列表
+  document.getElementById("upsellTitle").textContent = t.upsellTitle;
+  document.getElementById("upsellTag").textContent = t.upsellTag;
+  document.getElementById("upsellDesc").textContent = t.upsellDesc;
+  const listEl = document.getElementById("serviceList");
+  listEl.innerHTML = "";
+  STORE_CONFIG.services.forEach(s => {
+    const div = document.createElement("div");
+    div.className = "service-item";
+    div.innerHTML = `
+      <div class="service-info">
+        <div class="service-name">${s.icon} ${s.title[currentLang]}</div>
+        <div class="service-sub">${s.sub[currentLang]}</div>
+        <div class="service-price">${s.price}</div>
+      </div>
+      <button class="service-btn" onclick="triggerServiceInChat('${s.key}')">${t.askBtn}</button>
+    `;
+    listEl.appendChild(div);
+  });
+
+  // 晚到与防迷路
+  document.getElementById("guideTitle").textContent = t.guideTitle;
+  const gEl = document.getElementById("guideRows");
+  gEl.innerHTML = "";
+  t.guides.forEach(g => {
+    const row = document.createElement("div");
+    row.className = "info-row";
+    row.innerHTML = `<span class="info-icon">${g.icon}</span><span>${g.text}</span>`;
+    gEl.appendChild(row);
+  });
+
+  // 邀好评与扫码牌
+  document.getElementById("reviewTitle").textContent = t.reviewTitle;
+  document.getElementById("reviewSub").textContent = t.reviewSub;
+  document.getElementById("reviewBtn").textContent = t.reviewBtn;
+  document.getElementById("qrTitle").textContent = t.qrTitle;
+  document.getElementById("qrDesc").textContent = t.qrDesc;
+  document.getElementById("footerNote").textContent = t.footerNote;
+
+  // 聊天窗文本
+  document.getElementById("fabLabel").textContent = t.fabLabel;
+  document.getElementById("chatHeaderTitle").textContent = t.chatHeaderTitle;
+  document.getElementById("chatHeaderStatus").textContent = t.chatHeaderStatus;
+  document.getElementById("chatInput").placeholder = t.chatPlaceholder;
+  document.getElementById("chatSendBtn").textContent = t.chatSend;
+
+  // 快捷场景按钮
+  const qp = document.getElementById("quickPrompts");
+  qp.innerHTML = "";
+  t.quick.forEach(q => {
+    const b = document.createElement("button");
+    b.className = "q-chip";
+    b.textContent = q.label;
+    b.onclick = () => runQuickScenario(q.id);
+    qp.appendChild(b);
+  });
+
+  renderMemoryStrip();
+  if (pendingScenario) renderOwnerCard(pendingScenario);
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll(".lang-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.lang === lang);
+  });
+  const langMap = { zh: "zh-CN", en: "en", ko: "ko-KR", th: "th-TH", lo: "lo-LA" };
+  guestMemory.language = langMap[lang] || lang;
+  setLang(currentLang);
+  // 如果聊天记录只有欢迎语，同步刷新欢迎语语言
+  const msgs = document.getElementById("chatMessages");
+  if (msgs.children.length <= 1) {
+    msgs.innerHTML = "";
+    appendMsg("ai", I18N[currentLang].welcome);
+  }
+}
+
+function openChat() {
+  document.getElementById("chatBackdrop").classList.add("open");
+  const msgs = document.getElementById("chatMessages");
+  if (msgs.children.length === 0) {
+    appendMsg("ai", I18N[currentLang].welcome);
+  }
+}
+
+function closeChat() {
+  document.getElementById("chatBackdrop").classList.remove("open");
+}
+
+function appendMsg(role, text, badgeText) {
+  const msgs = document.getElementById("chatMessages");
+  const div = document.createElement("div");
+  div.className = role === "user" ? "msg msg-user" : "msg msg-ai";
+  if (badgeText) {
+    const b = document.createElement("div");
+    b.className = "msg-tag";
+    b.textContent = badgeText;
+    div.appendChild(b);
+    div.appendChild(document.createElement("br"));
+  }
+  const span = document.createElement("span");
+  span.textContent = text;
+  div.appendChild(span);
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function renderMemoryStrip() {
+  const el = document.getElementById("memoryStrip");
+  const intents = guestMemory.open_intents.length ? guestMemory.open_intents.join(" / ") : "暂无";
+  el.innerHTML = `
+    <span style="font-weight:800; color:#1B365D;">🧠 AI记忆:</span>
+    <span class="mem-pill">语种: ${guestMemory.language}</span>
+    <span class="mem-pill">画像: ${guestMemory.party_profile}</span>
+    <span class="mem-pill">意向: ${intents}</span>
+    <span class="mem-pill highlight">下一站: ${guestMemory.next_destination}</span>
+  `;
+}
+
+/* ============================================================================
+   老板端母语转单卡片渲染 (核心说服力模块：回 1 确认 / 回 2 已满)
+============================================================================ */
+function setOwnerLang(ol) {
+  ownerLang = ol;
+  document.querySelectorAll(".ol-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.ol === ol);
+  });
+  if (pendingScenario) renderOwnerCard(pendingScenario);
+}
+
+function renderOwnerCard(sc) {
+  pendingScenario = sc;
+  const sim = document.getElementById("ownerSim");
+  sim.classList.add("show");
+
+  const titles = {
+    zh: "📲 老板 WhatsApp 收到（中文转单模拟）",
+    lo: "📲 ເຈົ້າຂອງຮ້ານໄດ້ຮັບທາງ WhatsApp (ພາສາລາວ)",
+    en: "📲 Owner WhatsApp Alert (Short Summary)"
+  };
+  const b1 = { zh: "回 1 · 确认接单/留房", lo: "ຕອບ 1 · ຢືນຢັນຮັບຈອງ", en: "Reply 1 · Confirm" };
+  const b2 = { zh: "回 2 · 已满/改时段", lo: "ຕອບ 2 · ເຕັມແລ້ວ/ປ່ຽນເວລາ", en: "Reply 2 · Full / Alt" };
+
+  document.getElementById("ownerSimTitle").textContent = titles[ownerLang];
+  document.getElementById("ownerBtn1").textContent = b1[ownerLang];
+  document.getElementById("ownerBtn2").textContent = b2[ownerLang];
+  document.getElementById("ownerSimBody").textContent = sc.ownerSummary[ownerLang] || sc.ownerSummary.zh;
+}
+
+function ownerReply(code) {
+  if (!pendingScenario) return;
+  const sc = pendingScenario;
+  const replyText = code === 1
+    ? (sc.guestConfirm[currentLang] || sc.guestConfirm.en)
+    : (sc.guestFull[currentLang] || sc.guestFull.en);
+
+  document.getElementById("ownerSim").classList.remove("show");
+  const tagMap = {
+    zh: code === 1 ? "✅ 老板已回「1」· AI自动翻译回复" : "⚠️ 老板已回「2」· AI自动翻译回复",
+    en: code === 1 ? "✅ Owner replied '1' · Auto-translated" : "⚠️ Owner replied '2' · Auto-translated",
+    ko: code === 1 ? "✅ 사장님 '1' 확인 · 자동 번역" : "⚠️ 사장님 '2' 회신 · 자동 번역",
+    th: code === 1 ? "✅ เจ้าของกด '1' ยืนยัน · แปลอัตโนมัติ" : "⚠️ เจ้าของกด '2' · แปลอัตโนมัติ",
+    lo: code === 1 ? "✅ ເຈົ້າຂອງຕອບ '1' ຢືນຢັນແລ້ວ" : "⚠️ ເຈົ້າຂອງຕອບ '2' ປ່ຽນເວລາ"
+  };
+
+  setTimeout(() => {
+    appendMsg("ai", replyText, tagMap[currentLang] || tagMap.en);
+  }, 350);
+  pendingScenario = null;
+}
+
+/* ============================================================================
+   4 大高频酒店实测场景
+============================================================================ */
+function runQuickScenario(id) {
+  openChat();
+
+  if (id === "late_pickup") {
+    const userTxt = {
+      zh: "你好，我们2个人坐今晚动车约23:00到万荣高铁站，能安排接站吗？顺便问下后天去琅勃拉邦也能送站吗？",
+      en: "Hi, 2 of us arrive at Vang Vieng train station around 23:00 tonight. Can you arrange pickup? We also head to Luang Prabang in 2 days.",
+      ko: "안녕하세요, 2명이 오늘 밤 23:00쯤 방비엥 기차역 도착 예정입니다. 픽업 가능할까요? 이틀 뒤 루앙프라방 갈 때도 샌딩 되나요?",
+      th: "สวัสดีค่ะ พวกเรา 2 คนถึงสถานีรถไฟวังเวียงคืนนี้ 23:00 น. มีรถรับไหมคะ แล้วอีก 2 วันจะไปหลวงพระบางด้วยค่ะ",
+      lo: "ສະບາຍດີ ພວກເຮົາ 2 ຄົນຮອດສະຖານີລົດໄຟວັງວຽງຄືນນີ້ 23:00 ມີລົດຮັບບໍ? ອີກ 2 ມື້ຈະໄປຫຼວງພະບາງ."
+    };
+    const aiTxt = {
+      zh: "收到！万荣高铁站到本店约 15 分钟，23:00 夜间空调车接站参考价约 $8–$10（约 17万–21万基普，以确认单为准）。\n\n我已把你们【2人、23:00到站】以及后天去琅勃拉邦送站需求发给老板核实派车，请稍等确认！同时已帮您备好 22:00 后晚到门锁指引。",
+      en: "Got it! We're 15 mins from Vang Vieng Station. Late-night AC car pickup around 23:00 is roughly $8–$10 (~170k–210k LAK, final price confirmed by host).\n\nI've sent your request (2 guests, 23:00 arrival + Luang Prabang drop-off note) to the owner to confirm a driver right away.",
+      ko: "네! 기차역에서 숙소까지 약 15분이며, 23:00 심야 픽업 참고 요금은 $8–$10(약 17만–21만 킵)입니다.\n\n[2명, 23:00 도착 + 루앙프라방 이동 예정] 내용을 사장님께 번역 전달했습니다. 기사님 배정 확인되는 대로 바로 알려드릴게요!",
+      th: "รับทราบค่ะ จากสถานีรถไฟมาที่พักประมาณ 15 นาที รถรับรอบดึก 23:00 ราคาอ้างอิง $8–$10 (ราว 170,000–210,000 กีบ)\n\nAI ส่งรายละเอียด [2 ท่าน ถึง 23:00 + แพลนไปหลวงพระบาง] ให้เจ้าของที่พักยืนยันคนขับแล้วค่ะ รอสักครู่นะคะ",
+      lo: "ຮັບຊາບ! ຈາກສະຖານີມາທີ່ພັກປະມານ 15 ນາທີ ລົດຮັບຕອນ 23:00 ລາຄາປະມານ $8–$10.\n\nAI ໄດ້ສົ່ງລາຍລະອຽດ [2 ຄົນ, ຮອດ 23:00] ໃຫ້ເຈົ້າຂອງກວດສອບລົດແລ້ວ."
+    };
+    appendMsg("user", userTxt[currentLang]);
+    guestMemory.party_profile = "2人自由行";
+    guestMemory.arrival_transport = "23:00 中老铁路万荣站";
+    guestMemory.open_intents = ["高铁站夜间接站($8-$10)"];
+    guestMemory.next_destination = "琅勃拉邦 (2天后)";
+    renderMemoryStrip();
+
+    setTimeout(() => {
+      appendMsg("ai", aiTxt[currentLang]);
+      renderOwnerCard({
+        ownerSummary: {
+          zh: `【新接站转单 · 客人语种: ${guestMemory.language}】\n诉求：今晚 23:00 万荣高铁站接站（2人）+ 晚到入住\n增值线索：2天后去琅勃拉邦（可顺推高铁送站/热气球）\n回复 1 确认派车($10) / 回复 2 暂无司机`,
+          lo: `【ແຈ້ງເຕືອນຈອງລົດຮັບ · ແຂກພາສາ ${guestMemory.language}】\nລາຍລະອຽດ: ຄືນນີ້ 23:00 ຮັບສະຖານີລົດໄຟ (2 ຄົນ) + ເຊັກອິນເດິກ\nຂໍ້ມູນເພີ່ມ: ອີກ 2 ມື້ໄປຫຼວງພະບາງ\nຕອບ 1 ຢືນຢັນລົດ($10) / ຕອບ 2 ລົດເຕັມ`,
+          en: `[NEW PICKUP REQUEST · Guest: ${guestMemory.language}]\nNeed: Tonight 23:00 Railway Station Pickup (2 pax) + Late Check-in\nUpsell Note: Going to Luang Prabang in 2 days\nReply 1 to Confirm ($10) / Reply 2 if Unavailable`
+        },
+        guestConfirm: {
+          zh: "好消息！老板已确认今晚 23:00 司机在万荣高铁站出口举「Vangvieng Plaza」牌接您，费用 $10（到店付现金或扫码）。晚到门锁密码将在到站前 1 小时发给您，祝旅途顺利！",
+          en: "Confirmed! Our driver will wait at Vang Vieng Station exit at 23:00 holding a 'Vangvieng Plaza' sign ($10, pay on arrival). We'll send late check-in door steps 1 hour before arrival.",
+          ko: "확정되었습니다! 오늘 23:00 방비엥 기차역 출구에서 'Vangvieng Plaza' 피켓을 든 기사님이 대기합니다 ($10, 현장 결제). 도착 1시간 전 심야 체크인 안내를 보내드릴게요.",
+          th: "ยืนยันแล้วค่ะ! คืนนี้ 23:00 คนขับจะถือป้าย 'Vangvieng Plaza' รอที่ทางออกสถานีรถไฟ ($10 จ่ายที่ที่พัก) และจะส่งวิธีเข้าห้องก่อนถึง 1 ชม. ค่ะ",
+          lo: "ຢືນຢັນແລ້ວ! ຄືນນີ້ 23:00 ຄົນຂັບຈະຖືປ້າຍ 'Vangvieng Plaza' ລໍຖ້າຢູ່ທາງອອກສະຖານີ ($10 ຈ່າຍໜ້າງານ)."
+        },
+        guestFull: {
+          zh: "抱歉，今晚 23:00 本店合作司机刚好排满。建议出站口乘坐官方拼车 Tuk-Tuk（约 4万–5万基普/人），直接给司机看我们的老挝语地址卡片即可 15 分钟直达，前台会为您留灯等您！",
+          en: "Sorry, our host driver is fully booked at 23:00 tonight. Official shared Tuk-Tuks wait right outside the exit (~40k–50k LAK/pax) — just show them our Lao address card for a 15-min ride.",
+          ko: "죄송합니다, 오늘 23:00 전속 기사님 일정이 마감되었습니다. 역 출구 공식 합승 툭툭(1인 약 4만–5만 킵)을 타시고 라오스어 주소 카드를 보여주시면 15분 만에 도착합니다.",
+          th: "ขออภัยค่ะ รถของที่พักรอบ 23:00 เต็มแล้ว แนะนำรถตุ๊กตุ๊กหน้าสถานี (ราว 40,000–50,000 กีบ/คน) ยื่นการ์ดที่อยู่ภาษาลาวให้คนขับได้เลยค่ะ ใช้เวลา 15 นาที",
+          lo: "ຂໍອະໄພ ລົດຮັບຮອບ 23:00 ເຕັມແລ້ວ. ສາມາດຂຶ້ນຕຸກໆໜ້າສະຖານີ (ປະມານ 40,000–50,000 ກີບ/ຄົນ) ແລ້ວເອົາທີ່ຢູ່ໃຫ້ຄົນຂັບເບິ່ງໄດ້ເລີຍ."
+        }
+      });
+    }, 300);
+  }
+  else if (id === "extend") {
+    const userTxt = {
+      zh: "我们一家人目前住在店里，想直接在前台续住 2 晚豪华双床房，直订能省掉平台抽佣吗？",
+      en: "We are staying here now and want to extend 2 more nights (Deluxe Twin Room). Can we book direct to save OTA fees?",
+      ko: "현재 투숙 중인데 디럭스 트윈룸 2박 연박하고 싶어요. 직접 예약하면 부킹 수수료 절약되나요?",
+      th: "ตอนนี้พักอยู่ที่นี่ อยากขอพักต่ออีก 2 คืน (ห้องดีลักซ์เตียงคู่ 1 ห้อง) จองตรงได้ราคาประหยัดกว่า Booking ไหมคะ?",
+      lo: "ຕອນນີ້ພັກຢູ່ນີ້ ຢາກຂໍພັກຕໍ່ 2 ຄືນ (ຫ້ອງດີລັກ 1 ຫ້ອງ) ຈອງໂດຍກົງປະຢັດຄ່າຄອມບໍ?"
+    };
+    const aiTxt = {
+      zh: "当然可以！前台直订续住免去 15%+ 平台抽佣，按门店直客价算（示例豪华双床房 $35/晚，2晚参考总价 $70，以老板确认房态为准）。\n\n为了不误报空房，我已把您的【续住 2 晚、2个客房】发给老板核实留房，老板一键确认后马上回复您！",
+      en: "Yes! Direct extensions skip the 15%+ OTA fee (sample Deluxe Twin Room $35/night, ~$70 total for 2 nights, subject to owner confirmation).\n\nI've just forwarded your 2-night extension to the owner to verify bed availability — you'll get confirmation in a moment!",
+      ko: "네, 가능합니다! 직접 연박하시면 15%+ OTA 수수료가 빠져 더 저렴합니다(예시 디럭스 트윈룸 1박 $35, 2박 참고 $70, 잔여 베드 확인 필요).\n\n사장님께 [2박 연박, 2베드] 확인 요청을 바로 보냈습니다!",
+      th: "ได้เลยค่ะ! ต่อคืนโดยตรงไม่เสียค่าคอม OTA 15%+ (ตัวอย่างห้องดีลักซ์ $35/คืน รวม 2 คืนประมาณ $70 ยืนยันห้องว่างกับเจ้าของก่อน)\n\nAI ส่งเรื่องให้เจ้าของเช็คเตียงว่างให้แล้วค่ะ รอการยืนยันสักครู่!",
+      lo: "ໄດ້ເລີຍ! ພັກຕໍ່ໂດຍກົງບໍ່ເສຍຄ່າຄອມ OTA 15%+ (ຕົວຢ່າງ $35/ຄືນ, ລວມ $70).\n\nAI ໄດ້ສົ່ງໃຫ້ເຈົ້າຂອງກວດຕຽງຫວ່າງແລ້ວ!"
+    };
+    appendMsg("user", userTxt[currentLang]);
+    guestMemory.party_profile = "在店住客 · 2人";
+    guestMemory.open_intents = ["续住2晚直订(省15%佣金)"];
+    renderMemoryStrip();
+
+    setTimeout(() => {
+      appendMsg("ai", aiTxt[currentLang]);
+      renderOwnerCard({
+        ownerSummary: {
+          zh: `【在店直订续住 · 省OTA抽佣 · 语种: ${guestMemory.language}】\n需求：续住 2 晚，豪华双床房 1 间（参考直客价 $70）\n收益提示：比客人走 OTA 续住直接多留约 $10–$14 纯利！\n回复 1 确认留房 / 回复 2 已满推荐改房型`,
+          lo: `【ຂໍພັກຕໍ່ໂດຍກົງ · ປະຢັດຄ່າຄອມ OTA】\nລາຍລະອຽດ: ພັກຕໍ່ 2 ຄືນ, ຫ້ອງດີລັກ 1 ຫ້ອງ (ລາຄາໂດຍກົງ $32)\nຕອບ 1 ຢືນຢັນເກັບຕຽງ / ຕອບ 2 ເຕັມແລ້ວ`,
+          en: `[DIRECT EXTENSION · SAVE OTA FEE · ${guestMemory.language}]\nNeed: +2 nights, 1 Deluxe Twin Room (Direct sample $70)\nBenefit: Keep 15%+ commission in-house\nReply 1 to Confirm / Reply 2 if Full`
+        },
+        guestConfirm: {
+          zh: "续住已确认！老板已为您保留原豪华双床房 2 晚（直客免佣金价 $70，随时到前台付现金或扫码即可）。明天如果想顺手玩热气球或蓝色泻湖，随时问我帮您留位！",
+          en: "Confirmed! Your Deluxe Twin Room is held for 2 more nights at the direct rate ($70, pay at front desk anytime). Let me know if you'd like to add a sunset balloon or Blue Lagoon tour tomorrow!",
+          ko: "연박 확정되었습니다! 디럭스 트윈룸 2박 그대로 연장 확정했습니다(직예약 $70, 프런트 결제). 내일 열기구나 블루라군 투어 필요하시면 편하게 물어보세요!",
+          th: "ยืนยันพักต่อแล้วค่ะ! เก็บเตียงเดิมไว้ให้ 2 คืน (ราคาตรง $70 ชำระที่ฟรอนต์ได้เลย) พรุ่งนี้สนใจบอลลูนหรือบลูลากูนทักถามได้ตลอดนะคะ",
+          lo: "ຢືນຢັນການພັກຕໍ່ແລ້ວ! ເກັບຕຽງເດີມໄວ້ໃຫ້ 2 ຄືນ (ລາຄາ $70 ຈ່າຍຢູ່ຟຣອນໄດ້ເລີຍ)."
+        },
+        guestFull: {
+          zh: "抱歉，后天豪华双床房刚好订满，老板可为您升级保留家庭景观套房（直客优惠价 $44/晚），请问需要帮您锁这间吗？",
+          en: "Sorry, the Deluxe Twin Room is full on the second night — the owner can upgrade you to a Family Suite at a direct rate of $44/night instead. Would you like to lock it in?",
+          ko: "죄송합니다, 둘째 날 도미토리가 마감되어 리버뷰 프라이빗 룸을 투숙객 직예약 특가($20/박)로 안내 가능합니다. 이 객실로 잡아드릴까요?",
+          th: "ขออภัยค่ะ คืนที่สองเตียงรวมเต็มแล้ว เจ้าของเสนอห้องส่วนตัววิวแม่น้ำราคาพิเศษ $20/คืน แทน สนใจล็อกห้องนี้ไหมคะ?",
+          lo: "ຂໍອະໄພ ຄືນທີສອງຕຽງລວມເຕັມແລ້ວ ມີຫ້ອງສ່ວນຕົວວິວແມ່ນ້ຳລາຄາພິເສດ $20/ຄືນ ຕ້ອງການຈອງບໍ?"
+        }
+      });
+    }, 300);
+  }
+  else if (id === "balloon") {
+    const userTxt = {
+      zh: "明天下午想玩日落热气球，顺便上午想去蓝色泻湖，2个人大概多少钱？含接送吗？",
+      en: "We want to do Blue Lagoon in the morning and Sunset Hot Air Balloon tomorrow afternoon (2 people). How much and is transfer included?",
+      ko: "내일 오전 블루라군, 오후 일몰 열기구 2명 예약하고 싶은데 가격과 픽업 포함 여부 알려주세요!",
+      th: "พรุ่งนี้เช้าอยากไปบลูลากูน บ่ายอยากขึ้นบอลลูนชมพระอาทิตย์ตก 2 คน ราคาเท่าไหร่ รวมรถรับส่งไหมคะ?",
+      lo: "ມື້ອື່ນເຊົ້າຢາກໄປບລູລາກູນ ຕອນແລງຂຶ້ນບອນລູນ 2 ຄົນ ລາຄາເທົ່າໃດ ລວມລົດຮັບສົ່ງບໍ?"
+    };
+    const aiTxt = {
+      zh: "路线安排很顺！均含本店门前接送（示例参考价，以老板确认单为准）：\n• 蓝色泻湖半日拼车：约 $12–$15/人\n• 日落热气球（含接送与保险）：约 $95–$115/人\n\n热气球日落班次紧俏，我已帮您把【2人·明天蓝色泻湖+日落热气球】推给老板锁位核价！",
+      en: "Great combo — both include pickup right at our hotel door (sample rates, confirmed by host):\n• Blue Lagoon shared tour: ~$12–$15/person\n• Sunset Hot Air Balloon (with transfer & insurance): ~$95–$115/person\n\nSunset slots fill fast, so I've sent your 2-person request to the owner to check seats right now!",
+      ko: "정말 좋은 일정입니다! 두 투어 모두 숙소 앞 픽업 포함입니다(예시 참고가):\n• 블루라군 반일 조인: 약 $12–$15/인\n• 일몰 열기구(픽업+보험 포함): 약 $95–$115/인\n\n일몰 타임은 마감이 빨라 사장님께 2명 잔여석 확인 요청을 보냈습니다!",
+      th: "จัดทริปลงตัวมากค่ะ ทั้งสองรายการรวมรถรับส่งหน้าโฮสเทล (ราคาตัวอย่าง):\n• ทัวร์บลูลากูนครึ่งวัน: ประมาณ $12–$15/คน\n• บอลลูนชมพระอาทิตย์ตก: ประมาณ $95–$115/คน\n\nรอบเย็นเต็มเร็ว AI ส่งเรื่องให้เจ้าของเช็คที่นั่ง 2 ท่านให้แล้วค่ะ!",
+      lo: "ຈັດທຣິບໄດ້ດີຫຼາຍ! ທັງສອງລວມລົດຮັບສົ່ງໜ້າທີ່ພັກ (ລາຄາຕົວຢ່າງ):\n• ບລູລາກູນ: $12–$15/ຄົນ\n• ບອນລູນຕອນແລງ: $95–$115/ຄົນ\n\nAI ສົ່ງໃຫ້ເຈົ້າຂອງກວດທີ່ນັ່ງ 2 ຄົນແລ້ວ!"
+    };
+    appendMsg("user", userTxt[currentLang]);
+    guestMemory.party_profile = "2人";
+    guestMemory.open_intents = ["蓝色泻湖", "日落热气球(高毛利)"];
+    renderMemoryStrip();
+
+    setTimeout(() => {
+      appendMsg("ai", aiTxt[currentLang]);
+      renderOwnerCard({
+        ownerSummary: {
+          zh: `【高毛利玩乐询单 · 语种: ${guestMemory.language}】\n需求：明天 2人「上午蓝色泻湖 + 下午日落热气球」\n提示：此类高毛利代订 1 单即可回本整月 AI 成本！\n回复 1 确认有位可订 / 回复 2 日落已满改日出班`,
+          lo: `【ແຈ້ງເຕືອນຈອງທົວລາຍໄດ້ສູງ · ${guestMemory.language}】\nລາຍລະອຽດ: ມື້ອື່ນ 2 ຄົນ ບລູລາກູນ + ບອນລູນຕອນແລງ\nຕອບ 1 ມີບ່ອນຫວ່າງ / ຕອບ 2 ຕອນແລງເຕັມ ປ່ຽນເປັນຕອນເຊົ້າ`,
+          en: `[HIGH-MARGIN TOUR LEAD · ${guestMemory.language}]\nNeed: Tomorrow, 2 pax — Blue Lagoon + Sunset Hot Air Balloon\nReply 1 to Confirm Seats / Reply 2 if Sunset Full (Offer Sunrise)`
+        },
+        guestConfirm: {
+          zh: "老板已确认明天 2 个名额都有空！上午 09:00 蓝色泻湖出发，下午 16:15 门前接送去乘日落热气球。请今晚 20:00 前到前台登记护照姓名即可锁位。",
+          en: "Confirmed! Both seats are open tomorrow: 09:00 pickup for Blue Lagoon and 16:15 door pickup for Sunset Balloon. Just drop by the front desk before 20:00 tonight with passport names to lock it in.",
+          ko: "확정되었습니다! 내일 2자리 모두 가능합니다. 오전 09:00 블루라군 출발, 오후 16:15 열기구 픽업입니다. 오늘 저녁 20:00 전까지 프런트에 여권 성함만 알려주시면 최종 확정됩니다.",
+          th: "ยืนยันแล้วค่ะ! พรุ่งนี้มีที่นั่งว่าง 2 ท่าน รับหน้าโฮสเทล 09:00 ไปบลูลากูน และ 16:15 ไปขึ้นบอลลูน แวะแจ้งชื่อพาสปอร์ตที่ฟรอนต์ก่อน 20:00 คืนนี้นะคะ",
+          lo: "ຢືນຢັນແລ້ວ! ມື້ອື່ນມີບ່ອນຫວ່າງ 2 ຄົນ: 09:00 ໄປບລູລາກູນ ແລະ 16:15 ໄປບອນລູນ. ແຈ້ງຊື່ໜັງສືຜ່ານແດນທີ່ຟຣອນກ່ອນ 20:00 ຄືນນີ້."
+        },
+        guestFull: {
+          zh: "老板反馈明天日落热气球已满，但清晨 06:00 日出热气球还有 2 个云海绝佳名额（视野更稳）！蓝色泻湖正常可排，需要帮您改成明天日出班次吗？",
+          en: "Tomorrow's sunset balloon is full, but the owner checked that 06:00 Sunrise Balloon still has 2 seats (calmer wind & misty mountain view). Want to switch to Sunrise + Blue Lagoon?",
+          ko: "내일 일몰 열기구는 마감되었지만, 오전 06:00 일출 열기구 2자리가 남아있습니다(운해 뷰가 더 좋습니다). 일출 타임으로 변경해 드릴까요?",
+          th: "รอบพระอาทิตย์ตกพรุ่งนี้เต็มแล้วค่ะ แต่รอบ 06:00 ชมพระอาทิตย์ขึ้นและทะเลหมอกยังว่าง 2 ที่ ต้องการเปลี่ยนเป็นรอบเช้าแทนไหมคะ?",
+          lo: "ບອນລູນຕອນແລງເຕັມແລ້ວ ແຕ່ຮອບເຊົ້າ 06:00 ຍັງຫວ່າງ 2 ທີ່ ຕ້ອງການປ່ຽນເປັນຮອບເຊົ້າບໍ?"
+        }
+      });
+    }, 300);
+  }
+  else if (id === "directions") {
+    const userTxt = {
+      zh: "如果我晚上 22:30 以后才到店，前台关门了吗？怎么找路不会迷路？",
+      en: "If I arrive after 22:30, is reception closed? How do I find the hotel easily?",
+      ko: "밤 22:30 이후 도착하면 프런트가 닫나요? 길 안 헤매고 가는 법 알려주세요.",
+      th: "ถ้าถึงหลัง 22:30 น. ฟรอนต์ปิดหรือยังคะ ขอวิธีเดินทางไม่ให้หลงด้วยค่ะ",
+      lo: "ຖ້າຮອດຫຼັງ 22:30 ຟຣອນປິດແລ້ວບໍ? ຂໍວິທີໄປບໍ່ໃຫ້ຫຼົງ."
+    };
+    const aiTxt = {
+      zh: "不用担心，这类常规问题 AI 24 小时秒答（不打扰老板睡觉）：\n1. 万荣高铁站打车过来约 15 分钟，搜索 Google Maps「Vangvieng Plaza Hotel」即可直达；\n2. 22:00 后晚到入住：提前告诉我们到达时间，前台会留夜班联络人或自助门锁码；\n3. 如需今晚高铁站接站，直接回复人数与车次我立刻帮您安排。",
+      en: "No worries — AI answers routine check-in info 24/7:\n1. 15 mins from Vang Vieng Railway Station (search 'Vangvieng Plaza Hotel' on Google Maps).\n2. Arriving after 22:00: share your ETA in advance and we'll send late-arrival entry details.\n3. Need station pickup? Just reply with your train time and group size.",
+      ko: "걱정 마세요! 24시간 바로 안내해 드립니다:\n1. 방비엥 기차역에서 차로 15분 (구글맵 'Vangvieng Plaza Hotel' 검색).\n2. 22:00 이후 도착 시 예상 시간을 미리 알려주시면 야간 체크인 안내를 드립니다.\n3. 픽업이 필요하시면 인원과 도착 시간을 남겨주세요.",
+      th: "ไม่ต้องกังวลค่ะ AI ตอบข้อมูลเช็คอินให้ตลอด 24 ชม.:\n1. ห่างจากสถานีรถไฟ 15 นาที (ค้นหา 'Vangvieng Plaza Hotel' ใน Google Maps)\n2. ถึงหลัง 22:00 น. แจ้งเวลาล่วงหน้าเพื่อรับคำแนะนำการเข้าที่พัก\n3. ต้องการรถรับจากสถานี แจ้งจำนวนคนและเวลารถไฟได้เลยค่ะ",
+      lo: "ບໍ່ຕ້ອງກັງວົນ AI ຕອບໃຫ້ 24 ຊົ່ວໂມງ:\n1. ຫ່າງຈາກສະຖານີລົດໄຟ 15 ນາທີ (ຄົ້ນຫາ 'Vangvieng Plaza Hotel' ໃນ Google Maps).\n2. ຮອດຫຼັງ 22:00 ແຈ້ງເວລາລ່ວງໜ້າເພື່ອຮັບຂໍ້ມູນເຂົ້າຫ້ອງ.\n3. ຕ້ອງການລົດຮັບ ແຈ້ງຈຳນວນຄົນ ແລະ ເວລາໄດ້ເລີຍ."
+    };
+    appendMsg("user", userTxt[currentLang]);
+    setTimeout(() => appendMsg("ai", aiTxt[currentLang]), 250);
+  }
+}
+
+/* 点击玩乐卡片 -> 唤醒 AI 对话 */
+function triggerServiceInChat(key) {
+  if (key === "pickup") runQuickScenario("late_pickup");
+  else if (key === "balloon" || key === "lagoon") runQuickScenario("balloon");
+  else {
+    openChat();
+    const svc = STORE_CONFIG.services.find(s => s.key === key);
+    appendMsg("user", `${svc.icon} ${svc.title[currentLang]} (${svc.price})`);
+    setTimeout(() => {
+      const msg = {
+        zh: `好的！${svc.title.zh}参考价 ${svc.price}。请告诉我您计划哪天、几位体验，我整理好立刻推老板一键确认！`,
+        en: `Sure! ${svc.title.en} is around ${svc.price}. Let me know your preferred date and group size so I can verify with the owner.`,
+        ko: `네! ${svc.title.ko} 참고 요금은 ${svc.price}입니다. 희망 날짜와 인원을 알려주시면 사장님께 바로 확인해 드릴게요.`,
+        th: `ได้เลยค่ะ ${svc.title.th} ราคาประมาณ ${svc.price} แจ้งวันและจำนวนคนได้เลยค่ะ เดี๋ยว AI ส่งให้เจ้าของยืนยัน`,
+        lo: `ໄດ້ເລີຍ! ${svc.title.lo} ລາຄາປະມານ ${svc.price}. ແຈ້ງວັນທີ ແລະ ຈຳນວນຄົນເພື່ອໃຫ້ເຈົ້າຂອງຢືນຢັນ.`
+      };
+      appendMsg("ai", msg[currentLang]);
+    }, 250);
+  }
+}
+
+/* 直订表单 -> 通过 AI 礼宾演示核实流程 */
+function submitDirectViaAi() {
+  const ci = document.getElementById("inCheckin").value;
+  const co = document.getElementById("inCheckout").value;
+  const guests = document.getElementById("inGuests").value;
+  const roomSel = document.getElementById("inRoom");
+  const roomText = roomSel.options[roomSel.selectedIndex].text;
+
+  openChat();
+  const uMsg = `[Direct Inquiry] ${ci} → ${co} | ${guests} pax | ${roomText}`;
+  appendMsg("user", uMsg);
+  guestMemory.party_profile = `${guests}人`;
+  guestMemory.open_intents = [`直订免佣金 (${ci}→${co})`];
+  renderMemoryStrip();
+
+  setTimeout(() => {
+    const aMsg = {
+      zh: `已收到您的免佣金直订意向（${ci} 至 ${co}，${guests}人，${roomText}）。我已翻译推送给老板核实空房与直客总价，请看下方老板端模拟卡片！`,
+      en: `Received your direct booking request (${ci} to ${co}, ${guests} pax, ${roomText}). I've forwarded it to the owner to confirm availability and direct rate.`,
+      ko: `직예약 문의 접수되었습니다 (${ci} ~ ${co}, ${guests}명, ${roomText}). 사장님께 빈방 확인 요청을 보냈습니다.`,
+      th: `รับคำขอจองตรงแล้วค่ะ (${ci} ถึง ${co}, ${guests} ท่าน, ${roomText}) ส่งให้เจ้าของเช็คห้องว่างแล้วค่ะ`,
+      lo: `ຮັບຄຳຂໍຈອງໂດຍກົງແລ້ວ (${ci} ຫາ ${co}, ${guests} ຄົນ, ${roomText}). ສົ່ງໃຫ້ເຈົ້າຂອງກວດຫ້ອງຫວ່າງແລ້ວ.`
+    };
+    appendMsg("ai", aMsg[currentLang]);
+    renderOwnerCard({
+      ownerSummary: {
+        zh: `【官网免佣金直订 · 语种: ${guestMemory.language}】\n日期：${ci} 至 ${co}（${guests}人）\n房型：${roomText}\n回复 1 确认有房可订 / 回复 2 已满建议改期`,
+        lo: `【ຈອງໂດຍກົງບໍ່ເສຍຄ່າຄອມ · ${guestMemory.language}】\nວັນທີ: ${ci} - ${co} (${guests} ຄົນ)\nຫ້ອງ: ${roomText}\nຕອບ 1 ຢືນຢັນຫ້ອງຫວ່າງ / ຕອບ 2 ເຕັມແລ້ວ`,
+        en: `[DIRECT BOOKING · NO OTA FEE · ${guestMemory.language}]\nDates: ${ci} to ${co} (${guests} pax)\nRoom: ${roomText}\nReply 1 to Confirm / Reply 2 if Full`
+      },
+      guestConfirm: {
+        zh: `老板已确认 ${ci} 至 ${co} 有房可直订！免去 OTA 抽佣，到店前如需万荣高铁站接站，直接回复动车到站时间即可。`,
+        en: `Owner confirmed availability for ${ci} to ${co} at our direct rate (no OTA fee). Reply with your train ETA if you need station pickup!`,
+        ko: `${ci} ~ ${co} 직예약 가능 확인되었습니다! 기차역 픽업이 필요하시면 도착 시간을 알려주세요.`,
+        th: `ยืนยันห้องว่างช่วง ${ci} ถึง ${co} ราคาจองตรงแล้วค่ะ หากต้องการรถรับจากสถานีรถไฟแจ้งเวลามาได้เลยนะคะ`,
+        lo: `ຢືນຢັນຫ້ອງຫວ່າງ ${ci} ຫາ ${co} ລາຄາຈອງໂດຍກົງແລ້ວ! ຕ້ອງການລົດຮັບສະຖານີແຈ້ງເວລາໄດ້ເລີຍ.`
+      },
+      guestFull: {
+        zh: `抱歉，${ci} 当晚所选房型刚好满房，老板为您推荐同日其他空房或调整日期，请问方便发下您的备选日期吗？`,
+        en: `Sorry, that room type is full on ${ci}. Let me know if another room type or flexible date works for you.`,
+        ko: `죄송합니다, ${ci} 해당 객실이 마감되었습니다. 다른 객실이나 변경 가능한 날짜를 알려주시겠어요?`,
+        th: `ขออภัยค่ะ ห้องประเภทนี้เต็มในวันที่ ${ci} สะดวกดูห้องประเภทอื่นหรือเปลี่ยนวันไหมคะ?`,
+        lo: `ຂໍອະໄພ ຫ້ອງນີ້ເຕັມໃນວັນທີ ${ci} ສະດວກເບິ່ງຫ້ອງອື່ນ ຫຼື ປ່ຽນວັນບໍ?`
+      }
+    });
+  }, 300);
+}
+
+function openWhatsAppDirect() {
+  const ci = document.getElementById("inCheckin").value;
+  const co = document.getElementById("inCheckout").value;
+  const guests = document.getElementById("inGuests").value;
+  const roomSel = document.getElementById("inRoom");
+  const roomText = roomSel.options[roomSel.selectedIndex].text;
+  const text = encodeURIComponent(`Hi ${STORE_CONFIG.name}, I'd like to check direct availability (no OTA fee):\nCheck-in: ${ci}\nCheck-out: ${co}\nGuests: ${guests}\nRoom: ${roomText}`);
+  window.open(`https://wa.me/${STORE_CONFIG.whatsappRaw}?text=${text}`, "_blank");
+}
+
+function openReviewDemo() {
+  openChat();
+  const msg = {
+    zh: "【离店 2 小时自动邀好评预览】\n感谢入住 Vangvieng Plaza Hotel！祝您下一站琅勃拉邦旅途愉快。如果这两天住得舒心，方便花 15 秒在 Google Maps 留句简短评价吗？（真实上线后此处直接跳您的 Google Maps 评分弹窗）",
+    en: "[2h Post-Checkout Review Preview]\nThanks for staying at Vangvieng Plaza Hotel! Safe travels to Luang Prabang. If you enjoyed your stay, would you mind leaving a quick 15-sec Google review? (Links directly to your Google Maps review box when live.)",
+    ko: "[체크아웃 2시간 후 자동 리뷰 요청 예시]\nVangvieng Plaza Hotel을 이용해 주셔서 감사합니다! 루앙프라방 여행도 즐겁게 보내세요. 만족하셨다면 구글 리뷰 15초만 부탁드려요!",
+    th: "[ตัวอย่างชวนรีวิวอัตโนมัติหลังเช็คเอาท์ 2 ชม.]\nขอบคุณที่เข้าพักกับ Vangvieng Plaza Hotel ค่ะ เดินทางไปหลวงพระบางปลอดภัยนะคะ ฝากรีวิวสั้นๆ บน Google ให้เราด้วยค่ะ",
+    lo: "[ຕົວຢ່າງຂໍ້ຄວາມຊວນຣີວິວຫຼັງເຊັກເອົາ 2 ຊົ່ວໂມງ]\nຂອບໃຈທີ່ເຂົ້າພັກກັບ Vangvieng Plaza Hotel! ຝາກຣີວິວສັ້ນໆໃນ Google ໃຫ້ພວກເຮົາແດ່ເດີ້."
+  };
+  appendMsg("ai", msg[currentLang], "⭐ 离店邀好评演示");
+}
+
+/* 自由输入关键词演示 */
+function sendUserInput() {
+  const inp = document.getElementById("chatInput");
+  const val = inp.value.trim();
+  if (!val) return;
+  inp.value = "";
+  const lower = val.toLowerCase();
+
+  if (/接站|高铁|动车|火车|train|station|pickup|픽업|รถไฟ|ສະຖານີ/.test(lower)) {
+    runQuickScenario("late_pickup");
+    return;
+  }
+  if (/续住|订房|客房|佣金|extend|book|room|dorm|연박|จอง|ພັກຕໍ່/.test(lower)) {
+    runQuickScenario("extend");
+    return;
+  }
+  if (/热气球|泻湖|玩乐|皮划艇|摩托|balloon|lagoon|tour|kayak|열기구|บอลลูน|ບອນລູນ/.test(lower)) {
+    runQuickScenario("balloon");
+    return;
+  }
+  if (/晚到|路线|怎么走|钥匙|地图|late|direction|map|check-in|체크인|เช็คอิน|ເຊັກອິນ/.test(lower)) {
+    runQuickScenario("directions");
+    return;
+  }
+
+  appendMsg("user", val);
+  setTimeout(() => {
+    const fallback = {
+      zh: `收到您的咨询：「${val}」。\n为了不瞎编政策，凡涉及门店特定细节的问题，AI 会自动翻译发给老板确认后再答复您；您也可以直接点击上方 4 个快捷场景体验「游客问→老板回 1/2 确认」完整演示！`,
+      en: `Got your question: "${val}".\nTo avoid guessing policies, store-specific details are automatically translated and verified with the owner first. Try any of the 4 quick buttons above to test the owner 1/2 confirmation flow!`,
+      ko: `문의 접수: "${val}".\n정확한 안내를 위해 숙소별 세부 사항은 사장님께 번역 확인 후 답변드립니다. 위 4개 버튼을 눌러 데모를 체험해 보세요!`,
+      th: `รับคำถามแล้วค่ะ: "${val}"\nเพื่อข้อมูลที่ถูกต้อง รายละเอียดเฉพาะของที่พัก AI จะแปลส่งให้เจ้าของยืนยันก่อนตอบค่ะ ลองกด 4 ปุ่มด้านบนเพื่อดูตัวอย่างได้เลย`,
+      lo: `ຮັບຄຳຖາມແລ້ວ: "${val}".\nເພື່ອຄວາມຖືກຕ້ອງ AI ຈະແປສົ່ງໃຫ້ເຈົ້າຂອງຢືນຢັນກ່ອນຕອບ. ລອງກົດ 4 ປຸ່ມດ້ານເທິງເພື່ອທົດສອບ!`
+    };
+    appendMsg("ai", fallback[currentLang]);
+  }, 260);
+}
+
+// 初始化渲染
+setLang(currentLang);
+</script>
+</body>
+</html>

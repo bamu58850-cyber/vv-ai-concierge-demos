@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Benjamin Transportation · 24h Smart Auto-Order & Multilingual Reply Tool (1-Month Free Trial)</title>
+<style>
+  :root {
+    --navy: #0F2942;
+    --navy-light: #1A3F63;
+    --sky: #0EA5E9;
+    --sky-soft: #E0F2FE;
+    --green: #16A34A;
+    --green-soft: #DCFCE7;
+    --warn: #C2410C;
+    --warn-soft: #FFEDD5;
+    --bg: #F4F7FA;
+    --card: #FFFFFF;
+    --text: #0F172A;
+    --muted: #475569;
+    --border: #DCE4EE;
+    --radius: 16px;
+    --shadow: 0 6px 20px rgba(15, 41, 66, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", "Malgun Gothic", "Sukhumvit Set", "Noto Sans Lao", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 34px;
+  }
+
+  /* 顶部老客户1个月免费试用条 */
+  .trial-bar {
+    background: #0B1E30;
+    color: #E2EEF9;
+    font-size: 11.5px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .trial-badge {
+    background: var(--sky);
+    color: #082032;
+    font-weight: 800;
+    font-size: 10.5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 12px 13px 26px;
+  }
+
+  /* 品牌头部卡 */
+  .brand-head {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: #fff;
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .brand-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .brand-id { display: flex; align-items: center; gap: 10px; }
+  .brand-logo {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: #fff; color: var(--navy);
+    font-weight: 900; font-size: 16px;
+    display: grid; place-items: center; flex-shrink: 0;
+    overflow: hidden;
+  }
+  .brand-logo img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
+  .brand-name { font-size: 17px; font-weight: 900; letter-spacing: 0.2px; }
+  .brand-sub { font-size: 11.5px; color: #BAE6FD; font-weight: 600; }
+  .fleet-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    font-size: 11px; font-weight: 700;
+    background: rgba(255,255,255,0.14);
+    color: #F8FAFC;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .pill-green { background: rgba(22,163,74,0.28); color: #BBF7D0; }
+
+  /* 3 大角色模式切换 Tab */
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    background: #E7EEF5;
+    padding: 5px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+  }
+  .mode-tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 9px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    line-height: 1.25;
+  }
+  .mode-tab.active {
+    background: #fff;
+    color: var(--navy);
+    box-shadow: 0 2px 8px rgba(15,41,66,0.12);
+  }
+  .tab-sub { display: block; font-size: 10px; font-weight: 600; opacity: 0.78; margin-top: 2px; }
+
+  .pane { display: none; }
+  .pane.active { display: block; }
+
+  /* 5语切换条 */
+  .lang-row {
+    display: flex; gap: 4px; background: #fff;
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 4px; margin-bottom: 12px; overflow-x: auto;
+  }
+  .lang-btn {
+    flex: 1; min-width: 56px; border: none; background: transparent;
+    color: var(--muted); font-size: 11.5px; font-weight: 700;
+    padding: 6px 8px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  }
+  .lang-btn.active { background: var(--navy); color: #fff; }
+
+  /* 卡片 */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 10px rgba(15,41,66,0.04);
+  }
+  .card-title {
+    font-size: 15px; font-weight: 800; color: var(--navy);
+    margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .card-hint { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+
+  /* 线路与活动勾选 */
+  .route-chips {
+    display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px;
+  }
+  .r-chip {
+    border: 1.5px solid var(--border);
+    background: #F8FAFC;
+    color: var(--text);
+    font-size: 12px; font-weight: 700;
+    padding: 7px 11px; border-radius: 10px; cursor: pointer;
+  }
+  .r-chip.active {
+    border-color: var(--sky);
+    background: var(--sky-soft);
+    color: #0369A1;
+  }
+
+  .addon-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 12px;
+  }
+  .addon-item {
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    padding: 8px 10px;
+    background: #FBFDFE;
+    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; gap: 7px; cursor: pointer;
+    user-select: none;
+  }
+  .addon-item.checked {
+    border-color: var(--green);
+    background: var(--green-soft);
+    color: #14532D;
+  }
+
+  .form-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;
+  }
+  .field { margin-bottom: 8px; }
+  .field label {
+    display: block; font-size: 11.5px; font-weight: 800; color: var(--muted); margin-bottom: 4px;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 9px 10px; font-size: 13px; background: #fff; color: var(--text); outline: none;
+    font-family: inherit;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--sky); }
+
+  /* 超 10 人含行李智能提醒框 */
+  .pax-alert {
+    display: none;
+    background: var(--warn-soft);
+    border: 1.5px solid #FDBA74;
+    color: var(--warn);
+    border-radius: 11px;
+    padding: 9px 11px;
+    font-size: 12px; font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .pax-alert.show { display: block; }
+
+  .btn {
+    border: none; border-radius: 11px; padding: 12px 14px;
+    font-size: 13.5px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; text-decoration: none;
+  }
+  .btn:active { transform: scale(0.99); }
+  .btn-green { background: var(--green); color: #fff; box-shadow: 0 5px 14px rgba(22,163,74,0.28); }
+  .btn-navy { background: var(--navy); color: #fff; }
+  .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+  .btn-soft { background: var(--sky-soft); color: #0369A1; }
+
+  /* 24h AI 常见问题秒答 */
+  .faq-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .faq-btn {
+    border: 1px solid #CBD5E1; background: #F8FAFC; color: var(--navy);
+    font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 999px; cursor: pointer;
+  }
+  .faq-ans {
+    background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 12px;
+    padding: 10px 12px; font-size: 12.5px; color: #0C4A6E; white-space: pre-line;
+  }
+
+  /* 生成的订单卡预览 */
+  .order-preview {
+    display: none;
+    background: #F0FDF4; border: 1.5px solid #86EFAC; border-radius: 13px;
+    padding: 12px; margin-top: 12px;
+  }
+  .order-preview.show { display: block; }
+  .order-code {
+    background: #fff; border: 1px solid #BBF7D0; border-radius: 9px;
+    padding: 10px; font-size: 12.5px; white-space: pre-line; margin: 8px 0 10px; color: #14532D;
+  }
+
+  /* 老板 1 秒多语回复工作台 */
+  .reply-box {
+    background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 12px;
+    padding: 11px; font-size: 13px; white-space: pre-line; margin-bottom: 10px;
+    min-height: 92px;
+  }
+  .reply-en-check {
+    background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px;
+    padding: 8px 10px; font-size: 11.5px; color: #78350F; margin-bottom: 10px; white-space: pre-line;
+  }
+
+  /* BCEL 严守纯老挝收款条 */
+  .bcel-strip {
+    background: #F0FDF4; border: 1px solid #86EFAC; border-radius: 12px;
+    padding: 10px 12px; font-size: 12px; color: #14532D;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+
+  /* Tab 3 青旅合作演示展厅 */
+  .partner-hero {
+    background: linear-gradient(135deg, #143D30 0%, #1F5B48 100%);
+    color: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px;
+  }
+  .partner-hero h2 { font-size: 17px; font-weight: 900; margin-bottom: 6px; }
+  .partner-hero p { font-size: 12.5px; color: rgba(255,255,255,0.88); }
+  .win-grid { display: grid; grid-template-columns: 1fr; gap: 9px; margin-bottom: 12px; }
+  .win-item {
+    background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+  }
+  .win-item strong { display: block; font-size: 13.5px; color: var(--navy); margin-bottom: 3px; }
+  .win-item span { font-size: 12px; color: var(--muted); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+    background: #0F172A; color: #fff; font-size: 12.5px; font-weight: 700;
+    padding: 9px 16px; border-radius: 999px; display: none; z-index: 99;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+
+<div class="trial-bar">
+  <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+    <span class="trial-badge">1-MONTH FREE TRIAL</span>
+    <span>VIP Client #93 · Auto-Order & 5-Language Reply Assistant</span>
+  </div>
+  <span style="opacity:0.75; white-space:nowrap;">laosprivatevantours.com</span>
+</div>
+
+<div class="wrap">
+  <!-- 品牌头 -->
+  <header class="brand-head">
+    <div class="brand-top">
+      <div class="brand-id">
+        <div class="brand-logo">
+          <img src="https://laosprivatevantours.com/assets/93_minivan/logo_official.jpg" alt="BT" onerror="this.style.display='none'; this.parentElement.textContent='BT';" />
+        </div>
+        <div>
+          <div class="brand-name">BENJAMIN TRANSPORTATION</div>
+          <div class="brand-sub">8-Van VIP Toyota HiAce GL Fleet · Vang Vieng, Laos</div>
+        </div>
+      </div>
+    </div>
+    <div class="fleet-pills">
+      <span class="pill">🚐 8 White Toyota HiAce GL</span>
+      <span class="pill">🧳 Max 10 Pax / Van (w/ Luggage)</span>
+      <span class="pill pill-green">💳 Laos BCEL OnePay Only</span>
+    </div>
+  </header>
+
+  <!-- 3 大工作视角切换 -->
+  <div class="mode-tabs" role="tablist">
+    <button class="mode-tab active" data-pane="paneGuest" onclick="switchPane('paneGuest')">
+      🧳 Guest Order
+      <span class="tab-sub">5-Lang Form</span>
+    </button>
+    <button class="mode-tab" data-pane="paneOwner" onclick="switchPane('paneOwner')">
+      ⚡ Owner Reply
+      <span class="tab-sub">1-Tap Quote</span>
+    </button>
+    <button class="mode-tab" data-pane="panePartner" onclick="switchPane('panePartner')">
+      🏨 Hostel Demo
+      <span class="tab-sub">Partner Demo</span>
+    </button>
+  </div>
+
+  <!-- ================= TAB 1: 游客 5 语自动接单 + 24h 秒答 ================= -->
+  <section class="pane active" id="paneGuest">
+    <div class="lang-row">
+      <button class="lang-btn active" data-lang="en" onclick="setGuestLang('en')">🇬🇧 EN</button>
+      <button class="lang-btn" data-lang="zh" onclick="setGuestLang('zh')">🇨🇳 中文</button>
+      <button class="lang-btn" data-lang="ko" onclick="setGuestLang('ko')">🇰🇷 한국어</button>
+      <button class="lang-btn" data-lang="th" onclick="setGuestLang('th')">🇹🇭 ไทย</button>
+      <button class="lang-btn" data-lang="lo" onclick="setGuestLang('lo')">🇱🇦 ລາວ</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span id="gTitle"></span>
+        <span style="font-size:11px; background:#DCFCE7; color:#15803D; padding:2px 8px; border-radius:999px;">24/7 Ready</span>
+      </div>
+      <p class="card-hint" id="gHint"></p>
+
+      <!-- 快捷热门路线 -->
+      <div class="field">
+        <label id="lblQuickRoute"></label>
+        <div class="route-chips" id="routeChips"></div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label id="lblPickup"></label>
+          <input type="text" id="inPickup" value="Vang Vieng Railway Station" />
+        </div>
+        <div class="field">
+          <label id="lblDropoff"></label>
+          <input type="text" id="inDropoff" value="Vientiane Wattay Airport" />
+        </div>
+        <div class="field">
+          <label id="lblDate"></label>
+          <input type="date" id="inDate" value="2026-12-20" />
+        </div>
+        <div class="field">
+          <label id="lblTime"></label>
+          <input type="time" id="inTime" value="14:00" />
+        </div>
+        <div class="field">
+          <label id="lblPax"></label>
+          <input type="number" id="inPax" min="1" max="40" value="4" oninput="checkPaxLimit()" />
+        </div>
+        <div class="field">
+          <label id="lblBags"></label>
+          <input type="number" id="inBags" min="0" max="40" value="4" />
+        </div>
+      </div>
+
+      <!-- 超过 10 人含行李自动校验 -->
+      <div class="pax-alert" id="paxAlert"></div>
+
+      <!-- 顺手勾选 5 项高毛利票务/玩乐 -->
+      <div class="field">
+        <label id="lblAddons"></label>
+        <div class="addon-grid" id="addonGrid"></div>
+      </div>
+
+      <div class="field">
+        <label id="lblNote"></label>
+        <input type="text" id="inNote" placeholder="Hotel name / Train No. / Next city (e.g. Luang Prabang)" />
+      </div>
+
+      <button class="btn btn-green" onclick="buildOrderCard()" id="btnBuildOrder"></button>
+
+      <!-- 自动生成的结构化派单卡片 -->
+      <div class="order-preview" id="orderPreview">
+        <div style="font-size:12.5px; font-weight:800; color:#14532D;" id="orderReadyTitle"></div>
+        <div class="order-code" id="orderCodeText"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn btn-green" style="padding:10px; font-size:12.5px;" onclick="sendToBenjaminWA()" id="btnSendWA"></button>
+          <button class="btn btn-soft" style="padding:10px; font-size:12.5px;" onclick="loadIntoOwnerTool()" id="btnDemoOwner"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 24h 多语高频问题秒答 -->
+    <div class="card">
+      <div class="card-title" id="faqTitle"></div>
+      <div class="faq-chips" id="faqChips"></div>
+      <div class="faq-ans" id="faqAns"></div>
+    </div>
+
+    <!-- 严格纯老挝 BCEL 提示（绝无 Thai QR） -->
+    <div class="bcel-strip">
+      <div>
+        <strong>💳 Laos BCEL OnePay / LaoQR (0% Fee)</strong><br />
+        <span>BCEL A/C: <b>SOUTCHAY INTHAVONG MR</b> · LAK: <b>140120000118056001</b></span>
+      </div>
+      <span style="font-size:11px; font-weight:800; background:#BBF7D0; padding:3px 8px; border-radius:999px;">Laos BCEL Only</span>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2: 93号老板专属「1 秒多语报价回执生成器」 ================= -->
+  <section class="pane" id="paneOwner">
+    <div class="card">
+      <div class="card-title">
+        <span>⚡ Benjamin's 1-Tap Multilingual Reply Tool</span>
+        <span style="font-size:11px; background:#E0F2FE; color:#0369A1; padding:2px 8px; border-radius:999px;">Owner Use</span>
+      </div>
+      <p class="card-hint">
+        Got a message in Chinese, Korean, or Thai while driving? Pick the language, type your price, tap copy — instant polite reply with your Laos BCEL info (zero manual translating).
+      </p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Guest Language</label>
+          <select id="oGuestLang" onchange="generateOwnerReply()">
+            <option value="zh">🇨🇳 Chinese (中文)</option>
+            <option value="ko">🇰🇷 Korean (한국어)</option>
+            <option value="th">🇹🇭 Thai (ไทย)</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="lo">🇱🇦 Lao (ລາວ)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Reply Scenario</label>
+          <select id="oReplyType" onchange="generateOwnerReply()">
+            <option value="confirm">1 · Confirm Available + Quote</option>
+            <option value="twovans">2 · Over 10 Pax → 2 Vans Quote</option>
+            <option value="busy">3 · Slot Full → Suggest Time</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Route / Service Summary</label>
+        <input type="text" id="oRoute" value="Vang Vieng Railway Station → Vientiane Airport (VIP HiAce)" oninput="generateOwnerReply()" />
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Your Quoted Price (USD or LAK)</label>
+          <input type="text" id="oPrice" value="$120 USD (or 2,600,000 LAK)" oninput="generateOwnerReply()" />
+        </div>
+        <div class="field">
+          <label>Include Laos BCEL Info?</label>
+          <select id="oIncludeBcel" onchange="generateOwnerReply()">
+            <option value="yes">Yes · Laos BCEL LAK Account</option>
+            <option value="no">No · Pay Cash / Confirm First</option>
+          </select>
+        </div>
+      </div>
+
+      <label style="display:block; font-size:11.5px; font-weight:800; color:var(--navy); margin-bottom:5px;">
+        Ready-to-Send Reply in Guest's Language:
+      </label>
+      <div class="reply-box" id="ownerReplyOut"></div>
+
+      <div class="reply-en-check" id="ownerReplyEnCheck"></div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn btn-navy" onclick="copyOwnerReply()">📋 Copy Reply</button>
+        <button class="btn btn-green" onclick="shareOwnerReplyWA()">💬 Open WhatsApp</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 3: 给万荣青旅/客栈老板现场演示展厅 ================= -->
+  <section class="pane" id="panePartner">
+    <div class="partner-hero">
+      <h2>🏨 Show This to Hostel &amp; Guesthouse Owners</h2>
+      <p>
+        When dropping off guests at Vang Vieng hostels or guesthouses, show them how this same 5-language AI helper saves them 15%–20% OTA commission AND sends extra pickup/tour bookings straight to your 8-van fleet.
+      </p>
+    </div>
+
+    <div class="win-grid">
+      <div class="win-item">
+        <strong>1. What the Hostel / Guesthouse Owner Gets</strong>
+        <span>• Guests scan a QR at the front desk to extend stays directly (save 15%–20% Booking/Agoda fee).<br />• 24h AI replies to Chinese, Korean &amp; Thai guests about late check-in, directions, train pickup &amp; tours.<br />• Owner only replies "1" or "2" on WhatsApp — zero language stress.</span>
+      </div>
+      <div class="win-item">
+        <strong>2. Why It Helps Benjamin Transportation (Win-Win)</strong>
+        <span>• <b>20% Cash Referral Bonus</b> (about $15–$20 paid immediately) for every hostel/guesthouse friend who signs up.<br />• <b>Priority Van Partner</b>: For hostels without their own drivers, their guests' railway pickup, Vientiane/Nong Khai transfer &amp; tour requests can route straight to Benjamin's 8-van fleet.</span>
+      </div>
+      <div class="win-item">
+        <strong>3. Zero Pressure for You — Just Introduce</strong>
+        <span>You don't need to explain tech or quote prices. Just open the hostel preview below or make a 3-person WhatsApp group — we handle the 7-day free trial, photos, and setup.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Live Hostel Preview</div>
+      <p class="card-hint">Tap below to open our live 5-language Hostel Direct-Booking + 24h AI Concierge preview (same folder demo).</p>
+      <a href="template_hostel_ai_concierge.html" class="btn btn-green" style="margin-bottom:8px;">🏨 Open Live Hostel AI Concierge Preview</a>
+      <button class="btn btn-outline" onclick="copyReferralIntro()">📋 Copy 2-Line Intro Text for Hostel Friends</button>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================================
+   #93 BENJAMIN TRANSPORTATION 真实业务配置（来自主业务档案，严格只读对齐）
+============================================================================ */
+const BENJAMIN_CONFIG = {
+  brand: "BENJAMIN TRANSPORTATION",
+  whatsappRaw: "8562097696976",
+  whatsappDisplay: "+856 20 97 696 976",
+  maxPaxPerVan: 10,
+  bcelName: "SOUTCHAY INTHAVONG MR",
+  bcelAcc: "140120000118056001",
+  // 5 项新增玩乐与票务（价格待 93 号回传后一键填入，当前严禁瞎编死价）
+  addons: [
+    { key: "train",     icon: "🚄", name: { en: "Train Tickets", zh: "中老铁路火车票", ko: "라오스 기차표", th: "ตั๋วรถไฟความเร็วสูง", lo: "ປີ້ລົດໄຟລາວ-ຈີນ" } },
+    { key: "balloon",   icon: "🎈", name: { en: "Hot Air Balloon", zh: "万荣热气球", ko: "열기구 투어", th: "บอลลูนวังเวียง", lo: "ບອນລູນວັງວຽງ" } },
+    { key: "paramotor", icon: "🪂", name: { en: "Paramotor Flight", zh: "动力伞飞行", ko: "패러모터", th: "พารามอเตอร์", lo: "ພາຣາມໍເຕີ" } },
+    { key: "zipline",   icon: "🌿", name: { en: "Jungle Zipline", zh: "丛林高空滑索", ko: "정글 짚라인", th: "ซิปไลน์", lo: "ຊິບລາຍ" } },
+    { key: "kayak",     icon: "🛶", name: { en: "Nam Song Kayaking", zh: "南松河皮划艇", ko: "남송강 카약", th: "พายเรือคายัค", lo: "ພາຍເຮືອຄາຍັກ" } }
+  ],
+  quickRoutes: [
+    { pick: "Vang Vieng Railway Station", drop: "Vang Vieng Hotel", label: { en: "Station ↔ VV Hotel", zh: "万荣高铁站接送", ko: "방비엥 기차역 픽업", th: "สถานีรถไฟวังเวียง", lo: "ສະຖານີລົດໄຟວັງວຽງ" } },
+    { pick: "Vang Vieng Hotel", drop: "Vientiane Wattay Airport", label: { en: "VV ↔ Vientiane / Airport", zh: "万荣 ↔ 万象/机场", ko: "방비엥 ↔ 비엔티안/공항", th: "วังเวียง ↔ เวียงจันทน์", lo: "ວັງວຽງ ↔ ວຽງຈັນ/ສະໜາມບິນ" } },
+    { pick: "Nong Khai Border (Thailand)", drop: "Vang Vieng Hotel", label: { en: "Nong Khai ↔ Vang Vieng", zh: "廊开口岸 ↔ 万荣", ko: "농카이 국경 ↔ 방비엥", th: "ด่านหนองคาย ↔ วังเวียง", lo: "ດ່ານໜອງຄາຍ ↔ ວັງວຽງ" } },
+    { pick: "Vang Vieng Hotel", drop: "Luang Prabang Hotel", label: { en: "VV ↔ Luang Prabang", zh: "万荣 ↔ 琅勃拉邦", ko: "방비엥 ↔ 루앙프라방", th: "วังเวียง ↔ หลวงพระบาง", lo: "ວັງວຽງ ↔ ຫຼວງພະບາງ" } }
+  ]
+};
+
+const G_I18N = {
+  en: {
+    title: "30-Second Smart Quote & Order",
+    hint: "Pick your route, dates, group size & optional activities. AI formats a clear summary straight to Benjamin's WhatsApp.",
+    lblQuickRoute: "Popular Routes (Tap to fill)",
+    lblPickup: "Pickup Location / Hotel",
+    lblDropoff: "Drop-off Destination",
+    lblDate: "Date",
+    lblTime: "Pickup Time",
+    lblPax: "Passengers",
+    lblBags: "Big Suitcases",
+    lblAddons: "Optional: Add Train Tickets or Vang Vieng Activities",
+    lblNote: "Extra Note (Flight/Train No. or Next City)",
+    btnBuild: "⚡ Generate Instant Order Card",
+    orderReady: "✅ Order Summary Ready — Send to Benjamin Transportation:",
+    btnWA: "💬 Send on WhatsApp",
+    btnDemoOwner: "⚡ Test Owner 1-Tap Reply →",
+    paxWarn: (n, vans) => `⚠️ Note: Each VIP Toyota HiAce GL fits max 10 pax with luggage. For ${n} guests, we'll automatically quote ${vans} private vans from our 8-van fleet.`,
+    faqTitle: "🤖 24h Instant Answers (Tap to check)",
+    faqs: [
+      { q: "🧳 Max passengers & luggage?", a: "Each modern Toyota HiAce GL comfortably fits up to 10 passengers WITH large suitcases. For 11+ guests, we dispatch 2+ vans from our 8-van fleet." },
+      { q: "🎈 Can I bundle Train / Balloon?", a: "Yes! You can add Laos-China Railway train tickets, Hot Air Balloon, Paramotor, Zipline, or Nam Song Kayaking in the same WhatsApp order." },
+      { q: "💳 How do I pay?", a: "Pay directly via Laos BCEL OnePay / LaoQR (0% middleman fee, Account: SOUTCHAY INTHAVONG MR · 140120000118056001) or cash upon confirmation. (Laos BCEL only, not Thai QR.)" },
+      { q: "🕒 Late train or flight delay?", a: "Share your train/flight number in the order note — our driver tracks arrival time and waits at the exit with your name sign." }
+    ]
+  },
+  zh: {
+    title: "30 秒智能包车 & 玩乐自动下单",
+    hint: "选好路线、人数行李及顺带玩乐，系统自动整理成车队英文标准派单卡发往 WhatsApp，省去来回翻译沟通。",
+    lblQuickRoute: "热门线路（点击快填）",
+    lblPickup: "上车地点 / 酒店 / 高铁站",
+    lblDropoff: "目的地",
+    lblDate: "用车日期",
+    lblTime: "出发时间",
+    lblPax: "乘车人数",
+    lblBags: "大件行李数",
+    lblAddons: "可选顺带预约：中老铁路火车票 & 万荣热门玩乐",
+    lblNote: "备注（车次/航班号/下一站去哪）",
+    btnBuild: "⚡ 生成标准派单卡（免翻译）",
+    orderReady: "✅ 派单卡已生成（已自动转英文方便车队秒看）：",
+    btnWA: "💬 一键发给车队 WhatsApp",
+    btnDemoOwner: "⚡ 体验老板1秒中文回执 →",
+    paxWarn: (n, vans) => `⚠️ 车队规范提示：单台 VIP 丰田海狮含大行李最多坐 10 人。您当前选择 ${n} 人，已自动为您按 ${vans} 台海狮专车询价（车队共 8 台车可调配）。`,
+    faqTitle: "🤖 24h 常见问题自动秒答（点击查看）",
+    faqs: [
+      { q: "🧳 一台车最多坐几人？装得下大箱子吗？", a: "本公司 8 台现代丰田海狮 GL 均为 VIP 航空座椅，严格保障含大件行李最多舒适乘坐 10 人。超过 10 人自动安排 2 台车同行。" },
+      { q: "🎈 可以顺手订火车票和热气球吗？", a: "可以！支持一站式预约中老铁路火车票、万荣日出/日落热气球、动力伞、丛林滑索与南松河皮划艇，直接勾选一起询价。" },
+      { q: "💳 怎么付款？支持扫码吗？", a: "支持老挝 BCEL OnePay / LaoQR 直接扫码或转账（账户：SOUTCHAY INTHAVONG MR · 140120000118056001，零手续费），或确认后付现。（注：仅支持老挝 BCEL，不支持 Thai QR。）" },
+      { q: "🕒 动车/航班晚点怎么办？", a: "下单备注里填上车次或航班号，司机按实际到站时间举牌等候，不用担心晚点找不到车。" }
+    ]
+  },
+  ko: {
+    title: "30초 스마트 차량 & 투어 자동 예약",
+    hint: "노선, 인원, 수하물 및 추가 투어를 선택하면 기사님께 영문 주문서로 자동 정리되어 전송됩니다.",
+    lblQuickRoute: "인기 노선 (터치하여 자동 입력)",
+    lblPickup: "픽업 장소 / 호텔",
+    lblDropoff: "도착지",
+    lblDate: "날짜",
+    lblTime: "픽업 시간",
+    lblPax: "인원",
+    lblBags: "큰 캐리어 수",
+    lblAddons: "선택 추가: 라오스 기차표 & 방비엥 액티비티",
+    lblNote: "추가 메모 (열차/항공편 번호 등)",
+    btnBuild: "⚡ 자동 예약 카드 생성",
+    orderReady: "✅ 예약 카드가 준비되었습니다 (WhatsApp 전송):",
+    btnWA: "💬 WhatsApp으로 보내기",
+    btnDemoOwner: "⚡ 사장님 한국어 자동회신 체험 →",
+    paxWarn: (n, vans) => `⚠️ 안내: VIP 도요타 하이에이스 1대는 캐리어 포함 최대 10명까지 탑승 가능합니다. ${n}명 기준 ${vans}대로 자동 견적 요청됩니다.`,
+    faqTitle: "🤖 24시간 자주 묻는 질문 자동 답변",
+    faqs: [
+      { q: "🧳 최대 탑승 인원 및 짐은?", a: "VIP 도요타 하이에이스 8대 보유 중이며, 큰 캐리어 포함 차량 1대당 최대 10명까지 쾌적하게 탑승합니다." },
+      { q: "🎈 기차표·열기구 함께 예약 가능?", a: "네! 라오스-중국 고속열차 표, 열기구, 패러모터, 짚라인, 카약 모두 한 번에 예약 가능합니다." },
+      { q: "💳 결제 방법은?", a: "라오스 BCEL OnePay / LaoQR 송금(수수료 0%, 계좌: SOUTCHAY INTHAVONG MR · 140120000118056001) 또는 현장 결제 가능합니다. (라오스 BCEL 전용)" },
+      { q: "🕒 열차/항공편 지연 시?", a: "메모에 편명을 적어주시면 도착 시간에 맞춰 출구에서 피켓을 들고 대기합니다." }
+    ]
+  },
+  th: {
+    title: "จองรถตู้ VIP และทัวร์อัตโนมัติใน 30 วินาที",
+    hint: "เลือกเส้นทาง จำนวนคน และกิจกรรมเสริม ระบบจะสรุปใบจองส่งตรงเข้า WhatsApp ของรถตู้ทันที",
+    lblQuickRoute: "เส้นทางยอดนิยม (กดเพื่อกรอกเร็ว)",
+    lblPickup: "จุดรับ / โรงแรม",
+    lblDropoff: "จุดหมายปลายทาง",
+    lblDate: "วันที่",
+    lblTime: "เวลารับ",
+    lblPax: "จำนวนผู้โดยสาร",
+    lblBags: "กระเป๋าใบใหญ่",
+    lblAddons: "บริการเสริม: ตั๋วรถไฟความเร็วสูง & กิจกรรมวังเวียง",
+    lblNote: "หมายเหตุ (ขบวนรถไฟ / เที่ยวบิน)",
+    btnBuild: "⚡ สร้างใบจองอัตโนมัติ",
+    orderReady: "✅ สรุปใบจองเรียบร้อย พร้อมส่ง WhatsApp:",
+    btnWA: "💬 ส่งเข้า WhatsApp ทันที",
+    btnDemoOwner: "⚡ ดูตัวอย่างคำตอบภาษาไทย →",
+    paxWarn: (n, vans) => `⚠️ หมายเหตุ: รถตู้ VIP 1 คันนั่งพร้อมกระเป๋าได้สูงสุด 10 ท่าน สำหรับ ${n} ท่าน ระบบจะขอราคาสำหรับรถ ${vans} คันให้อัตโนมัติ`,
+    faqTitle: "🤖 คำถามที่พบบ่อย (ตอบทันที 24 ชม.)",
+    faqs: [
+      { q: "🧳 นั่งได้สูงสุดกี่คนพร้อมกระเป๋า?", a: "รถตู้ Toyota HiAce GL จำนวน 8 คัน นั่งสบายพร้อมกระเป๋าเดินทางใบใหญ่สูงสุด 10 ท่าน/คัน หากเกิน 10 ท่านสามารถจัดรถ 2 คันได้" },
+      { q: "🎈 จองตั๋วรถไฟและบอลลูนพร้อมกันได้ไหม?", a: "ได้ค่ะ มีบริการจองตั๋วรถไฟลาว-จีน บอลลูน พารามอเตอร์ ซิปไลน์ และพายเรือคายัคครบในที่เดียว" },
+      { q: "💳 ชำระเงินอย่างไร?", a: "รองรับ Laos BCEL OnePay / LaoQR (บัญชี SOUTCHAY INTHAVONG MR · 140120000118056001) หรือเงินสดเมื่อยืนยัน (เฉพาะ BCEL ลาว ไม่ใช่ Thai QR)" },
+      { q: "🕒 ถ้ารถไฟหรือเครื่องบินดีเลย์?", a: "แจ้งเลขขบวนรถไฟหรือเที่ยวบินในหมายเหตุ คนขับจะรอรับที่ทางออกพร้อมป้ายชื่อค่ะ" }
+    ]
+  },
+  lo: {
+    title: "ຈອງລົດຕູ້ VIP ແລະ ທົວອັດຕະໂນມັດພາຍໃນ 30 ວິນາທີ",
+    hint: "ເລືອກເສັ້ນທາງ, ຈຳນວນຄົນ ແລະ ກິດຈະກຳເສີມ ລະບົບຈະສະຫຼຸບໃບຈອງສົ່ງເຂົ້າ WhatsApp ທັນທີ.",
+    lblQuickRoute: "ເສັ້ນທາງຍອດນິຍົມ (ກົດເພື່ອປ້ອນໄວ)",
+    lblPickup: "ຈຸດຮັບ / ໂຮງແຮມ",
+    lblDropoff: "ປາຍທາງ",
+    lblDate: "ວັນທີ",
+    lblTime: "ເວລາຮັບ",
+    lblPax: "ຈຳນວນຜູ້ໂດຍສານ",
+    lblBags: "ກະເປົາໃຫຍ່",
+    lblAddons: "ເພີ່ມເຕີມ: ປີ້ລົດໄຟ & ກິດຈະກຳວັງວຽງ",
+    lblNote: "ໝາຍເຫດ (ຖ້ຽວລົດໄຟ / ຖ້ຽວບິນ)",
+    btnBuild: "⚡ ສ້າງໃບຈອງອັດຕະໂນມັດ",
+    orderReady: "✅ ໃບຈອງພ້ອມແລ້ວ ສົ່ງເຂົ້າ WhatsApp:",
+    btnWA: "💬 ສົ່ງທາງ WhatsApp",
+    btnDemoOwner: "⚡ ທົດສອບຕອບກັບອັດຕະໂນມັດ →",
+    paxWarn: (n, vans) => `⚠️ ໝາຍເຫດ: ລົດຕູ້ VIP 1 ຄັນນັ່ງພ້ອມກະເປົາໄດ້ສູງສຸດ 10 ຄົນ. ສຳລັບ ${n} ຄົນ ລະບົບຈະຂໍລາຄາສຳລັບ ${vans} ຄັນ.`,
+    faqTitle: "🤖 ຄຳຖາມທີ່ພົບເລື້ອຍ (ຕອບທັນທີ 24 ຊົ່ວໂມງ)",
+    faqs: [
+      { q: "🧳 ນັ່ງໄດ້ຈັກຄົນພ້ອມກະເປົາ?", a: "ລົດຕູ້ Toyota HiAce GL 8 ຄັນ ຮອງຮັບໄດ້ສູງສຸດ 10 ຄົນພ້ອມກະເປົາໃຫຍ່ຕໍ່ຄັນ." },
+      { q: "🎈 ຈອງປີ້ລົດໄຟ ແລະ ບອນລູນນຳໄດ້ບໍ?", a: "ໄດ້ເລີຍ! ມີບໍລິການຈອງປີ້ລົດໄຟລາວ-ຈີນ, ບອນລູນ, ພາຣາມໍເຕີ, ຊິບລາຍ ແລະ ພາຍເຮືອຄາຍັກ." },
+      { q: "💳 ຊຳລະເງິນແນວໃດ?", a: "ໂອນຜ່ານ BCEL OnePay / LaoQR (ຊື່ບັນຊີ SOUTCHAY INTHAVONG MR · 140120000118056001) ສະເພາະ BCEL ລາວເທົ່ານັ້ນ." },
+      { q: "🕒 ຖ້າລົດໄຟຊ້າ?", a: "ແຈ້ງເລກຖ້ຽວລົດໄຟໄວ້ ຄົນຂັບຈະຖືປ້າຍຊື່ລໍຖ້າຢູ່ທາງອອກ." }
+    ]
+  }
+};
+
+let guestLang = "en";
+const selectedAddons = new Set();
+let lastGeneratedOrder = "";
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function switchPane(paneId) {
+  document.querySelectorAll(".mode-tab").forEach(b => b.classList.toggle("active", b.dataset.pane === paneId));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("active", p.id === paneId));
+  if (paneId === "paneOwner") generateOwnerReply();
+}
+
+function setGuestLang(lang) {
+  guestLang = lang;
+  document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+  renderGuestPane();
+}
+
+function renderGuestPane() {
+  const t = G_I18N[guestLang];
+  document.getElementById("gTitle").textContent = t.title;
+  document.getElementById("gHint").textContent = t.hint;
+  document.getElementById("lblQuickRoute").textContent = t.lblQuickRoute;
+  document.getElementById("lblPickup").textContent = t.lblPickup;
+  document.getElementById("lblDropoff").textContent = t.lblDropoff;
+  document.getElementById("lblDate").textContent = t.lblDate;
+  document.getElementById("lblTime").textContent = t.lblTime;
+  document.getElementById("lblPax").textContent = t.lblPax;
+  document.getElementById("lblBags").textContent = t.lblBags;
+  document.getElementById("lblAddons").textContent = t.lblAddons;
+  document.getElementById("lblNote").textContent = t.lblNote;
+  document.getElementById("btnBuildOrder").textContent = t.btnBuild;
+  document.getElementById("orderReadyTitle").textContent = t.orderReady;
+  document.getElementById("btnSendWA").textContent = t.btnWA;
+  document.getElementById("btnDemoOwner").textContent = t.btnDemoOwner;
+  document.getElementById("faqTitle").textContent = t.faqTitle;
+
+  // 热门线路
+  const rc = document.getElementById("routeChips");
+  rc.innerHTML = "";
+  BENJAMIN_CONFIG.quickRoutes.forEach((r, idx) => {
+    const b = document.createElement("button");
+    b.className = "r-chip";
+    b.textContent = r.label[guestLang];
+    b.onclick = () => {
+      document.getElementById("inPickup").value = r.pick;
+      document.getElementById("inDropoff").value = r.drop;
+      document.querySelectorAll(".r-chip").forEach((c, i) => c.classList.toggle("active", i === idx));
+    };
+    rc.appendChild(b);
+  });
+
+  // 5 项玩乐复选
+  const ag = document.getElementById("addonGrid");
+  ag.innerHTML = "";
+  BENJAMIN_CONFIG.addons.forEach(a => {
+    const div = document.createElement("div");
+    div.className = "addon-item" + (selectedAddons.has(a.key) ? " checked" : "");
+    div.textContent = `${a.icon} ${a.name[guestLang]}`;
+    div.onclick = () => {
+      if (selectedAddons.has(a.key)) selectedAddons.delete(a.key);
+      else selectedAddons.add(a.key);
+      renderGuestPane();
+    };
+    ag.appendChild(div);
+  });
+
+  // 24h FAQ
+  const fc = document.getElementById("faqChips");
+  fc.innerHTML = "";
+  t.faqs.forEach((f, idx) => {
+    const b = document.createElement("button");
+    b.className = "faq-btn";
+    b.textContent = f.q;
+    b.onclick = () => { document.getElementById("faqAns").textContent = f.a; };
+    fc.appendChild(b);
+    if (idx === 0) document.getElementById("faqAns").textContent = f.a;
+  });
+
+  checkPaxLimit();
+}
+
+function checkPaxLimit() {
+  const pax = Math.max(1, parseInt(document.getElementById("inPax").value || "1", 10));
+  const alertEl = document.getElementById("paxAlert");
+  if (pax > BENJAMIN_CONFIG.maxPaxPerVan) {
+    const vans = Math.ceil(pax / BENJAMIN_CONFIG.maxPaxPerVan);
+    alertEl.textContent = G_I18N[guestLang].paxWarn(pax, vans);
+    alertEl.classList.add("show");
+  } else {
+    alertEl.classList.remove("show");
+  }
+}
+
+function buildOrderCard() {
+  const pick = document.getElementById("inPickup").value.trim() || "TBD";
+  const drop = document.getElementById("inDropoff").value.trim() || "TBD";
+  const date = document.getElementById("inDate").value;
+  const time = document.getElementById("inTime").value;
+  const pax = Math.max(1, parseInt(document.getElementById("inPax").value || "1", 10));
+  const bags = parseInt(document.getElementById("inBags").value || "0", 10);
+  const vans = Math.ceil(pax / BENJAMIN_CONFIG.maxPaxPerVan);
+  const note = document.getElementById("inNote").value.trim();
+
+  const addonNames = Array.from(selectedAddons).map(k => {
+    const item = BENJAMIN_CONFIG.addons.find(x => x.key === k);
+    return item ? item.name.en : k;
+  });
+
+  const langNames = { en: "English", zh: "Chinese (中文)", ko: "Korean (한국어)", th: "Thai (ไทย)", lo: "Lao (ລາວ)" };
+
+  lastGeneratedOrder =
+`[NEW AUTO-ORDER · BENJAMIN TRANSPORTATION]
+Guest Language: ${langNames[guestLang]}
+Route: ${pick} → ${drop}
+Date & Time: ${date} at ${time}
+Group: ${pax} pax | ${bags} big suitcases (${vans} VIP HiAce van${vans > 1 ? "s" : ""})
+Extra Add-ons: ${addonNames.length ? addonNames.join(", ") : "None"}${note ? `\nNote: ${note}` : ""}
+Please reply with your exact quote (USD or LAK).`;
+
+  document.getElementById("orderCodeText").textContent = lastGeneratedOrder;
+  document.getElementById("orderPreview").classList.add("show");
+  showToast("Order card generated!");
+}
+
+function sendToBenjaminWA() {
+  if (!lastGeneratedOrder) buildOrderCard();
+  window.open(`https://wa.me/${BENJAMIN_CONFIG.whatsappRaw}?text=${encodeURIComponent(lastGeneratedOrder)}`, "_blank");
+}
+
+function loadIntoOwnerTool() {
+  const pick = document.getElementById("inPickup").value.trim();
+  const drop = document.getElementById("inDropoff").value.trim();
+  const pax = parseInt(document.getElementById("inPax").value || "4", 10);
+  document.getElementById("oGuestLang").value = guestLang;
+  document.getElementById("oRoute").value = `${pick} → ${drop} (${pax} pax)`;
+  document.getElementById("oReplyType").value = pax > 10 ? "twovans" : "confirm";
+  switchPane("paneOwner");
+  showToast("Loaded into Owner 1-Tap Reply Tool!");
+}
+
+/* ============================================================================
+   TAB 2: 93号老板 1 秒多语报价回执生成器（严守无 Thai QR 铁律）
+============================================================================ */
+function generateOwnerReply() {
+  const lang = document.getElementById("oGuestLang").value;
+  const type = document.getElementById("oReplyType").value;
+  const route = document.getElementById("oRoute").value.trim() || "your trip";
+  const price = document.getElementById("oPrice").value.trim() || "[Price]";
+  const incBcel = document.getElementById("oIncludeBcel").value === "yes";
+
+  const bcelBlock = {
+    zh: `\n\n付款方式：支持老挝 BCEL OnePay / LaoQR 零手续费转账（账户名：${BENJAMIN_CONFIG.bcelName}，基普账号：${BENJAMIN_CONFIG.bcelAcc}；仅限老挝 BCEL，不支持 Thai QR），或上车现付。`,
+    en: `\n\nPayment: Direct Laos BCEL OnePay / LaoQR (0% fee — Account: ${BENJAMIN_CONFIG.bcelName}, LAK A/C: ${BENJAMIN_CONFIG.bcelAcc}; Laos BCEL only) or cash upon confirmation.`,
+    ko: `\n\n결제 안내: 라오스 BCEL OnePay / LaoQR 송금(수수료 0%, 예금주: ${BENJAMIN_CONFIG.bcelName}, 계좌: ${BENJAMIN_CONFIG.bcelAcc}, 라오스 BCEL 전용) 또는 현장 결제 가능합니다.`,
+    th: `\n\nการชำระเงิน: โอนผ่าน Laos BCEL OnePay / LaoQR (ชื่อบัญชี ${BENJAMIN_CONFIG.bcelName} เลขที่ ${BENJAMIN_CONFIG.bcelAcc} เฉพาะ BCEL ลาว) หรือจ่ายเงินสดเมื่อยืนยันค่ะ`,
+    lo: `\n\nການຊຳລະເງິນ: ໂອນຜ່ານ BCEL OnePay / LaoQR (ຊື່ບັນຊີ ${BENJAMIN_CONFIG.bcelName}, ເລກບັນຊີ ${BENJAMIN_CONFIG.bcelAcc}) ຫຼື ຈ່າຍເງິນສົດ.`
+  };
+
+  let out = "";
+  let enMeaning = "";
+
+  if (type === "confirm") {
+    const map = {
+      zh: `您好！感谢联系 Benjamin Transportation。\n已确认您的行程有车：${route}。\nVIP 丰田海狮专车报价：${price}（含车辆与司机，单车含大行李限载 10 人）。\n请回复您的上车酒店名或车次，我马上为您锁车！`,
+      en: `Hello! Thank you for messaging Benjamin Transportation.\nYour trip is available: ${route}.\nPrivate VIP Toyota HiAce quote: ${price} (max 10 pax with luggage per van).\nPlease confirm your hotel name or train number so we can lock in your driver.`,
+      ko: `안녕하세요! Benjamin Transportation입니다.\n문의하신 일정 차량 배정 가능합니다: ${route}.\nVIP 도요타 하이에이스 단독 견적: ${price} (캐리어 포함 차량 1대당 최대 10명).\n픽업 호텔명이나 열차 번호를 알려주시면 바로 예약 확정해 드리겠습니다!`,
+      th: `สวัสดีค่ะ ขอบคุณที่ติดต่อ Benjamin Transportation\nรถตู้ VIP ว่างสำหรับเส้นทาง: ${route}\nราคาเหมาส่วนตัว: ${price} (นั่งได้สูงสุด 10 ท่านพร้อมกระเป๋า)\nรบกวนยืนยันชื่อโรงแรมหรือขบวนรถไฟเพื่อล็อกรถได้เลยค่ะ`,
+      lo: `ສະບາຍດີ! ຂອບໃຈທີ່ຕິດຕໍ່ Benjamin Transportation.\nມີລົດຕູ້ VIP ວ່າງສຳລັບ: ${route}.\nລາຄາເໝົາສ່ວນຕົວ: ${price} (ສູງສຸດ 10 ຄົນພ້ອມກະເປົາ).\nກະລຸນາຢືນຢັນຊື່ໂຮງແຮມ ຫຼື ຖ້ຽວລົດໄຟເພື່ອລັອກລົດ.`
+    };
+    out = map[lang] + (incBcel ? bcelBlock[lang] : "");
+    enMeaning = `English check for Benjamin: "Available for ${route}. Quote: ${price} (VIP HiAce, max 10 pax w/ luggage). Please confirm hotel/train no.${incBcel ? " + Laos BCEL info included." : ""}"`;
+  } else if (type === "twovans") {
+    const map = {
+      zh: `您好！因每台 VIP 丰田海狮含大件行李最多舒适乘坐 10 人，为保证安全与行李空间，建议为您的行程（${route}）安排 2 台车同行。\n2 台专车合计报价：${price}。确认安排请回复酒店名即可！`,
+      en: `Hello! Each VIP Toyota HiAce fits max 10 pax with big suitcases comfortably. For ${route}, we recommend 2 vans together from our 8-van fleet.\nTotal quote for 2 vans: ${price}. Reply with your hotel name to lock both vans.`,
+      ko: `안녕하세요! VIP 하이에이스 1대당 큰 캐리어 포함 최대 10명까지 쾌적하게 탑승 가능하므로, ${route} 일정은 차량 2대 동행 배정을 권장합니다.\n2대 합계 견적: ${price}. 호텔명을 알려주시면 바로 확정해 드립니다.`,
+      th: `สวัสดีค่ะ รถตู้ VIP 1 คันนั่งพร้อมกระเป๋าใหญ่ได้สูงสุด 10 ท่าน สำหรับ ${route} แนะนำจัดรถ 2 คันค่ะ\nราคารวม 2 คัน: ${price} ยืนยันชื่อโรงแรมเพื่อจองได้เลยค่ะ`,
+      lo: `ສະບາຍດີ! ລົດຕູ້ 1 ຄັນນັ່ງພ້ອມກະເປົາໄດ້ສູງສຸດ 10 ຄົນ, ສຳລັບ ${route} ແນະນຳຈັດ 2 ຄັນ.\nລາຄາລວມ 2 ຄັນ: ${price}.`
+    };
+    out = map[lang] + (incBcel ? bcelBlock[lang] : "");
+    enMeaning = `English check for Benjamin: "Max 10 pax/van w/ luggage → recommend 2 vans for ${route}. Total 2-van quote: ${price}."`;
+  } else {
+    const map = {
+      zh: `您好！感谢咨询 ${route}。您选的时间段目前刚好排满，我们的车队可提前或延后 1–2 小时发车（报价 ${price}）。请问您方便调整出发时间吗？`,
+      en: `Hello! Thanks for asking about ${route}. That exact time slot is fully booked, but our fleet has a VIP van open 1–2 hours earlier or later (quote: ${price}). Would a slightly shifted time work?`,
+      ko: `안녕하세요! ${route} 문의 감사합니다. 요청하신 시간대는 마감되었으나, 1~2시간 앞뒤 시간대로 VIP 차량 배정 가능합니다 (견적: ${price}). 시간 조정이 가능하실까요?`,
+      th: `สวัสดีค่ะ ช่วงเวลาที่เลือกสำหรับ ${route} เต็มแล้ว แต่เรามีรถว่างก่อนหรือหลัง 1–2 ชั่วโมงค่ะ (ราคา ${price}) สะดวกปรับเวลาไหมคะ?`,
+      lo: `ສະບາຍດີ! ຊ່ວງເວລາທີ່ເລືອກສຳລັບ ${route} ເຕັມແລ້ວ ແຕ່ມີລົດວ່າງກ່ອນ ຫຼື ຫຼັງ 1–2 ຊົ່ວໂມງ (ລາຄາ ${price}).`
+    };
+    out = map[lang];
+    enMeaning = `English check for Benjamin: "Exact slot full for ${route}, available 1-2h earlier/later (${price}). Ask if flexible."`;
+  }
+
+  document.getElementById("ownerReplyOut").textContent = out;
+  document.getElementById("ownerReplyEnCheck").textContent = enMeaning;
+}
+
+function copyOwnerReply() {
+  const txt = document.getElementById("ownerReplyOut").textContent;
+  navigator.clipboard.writeText(txt).then(() => showToast("✅ Reply copied! Paste in WhatsApp")).catch(() => showToast("Select and copy the box text"));
+}
+
+function shareOwnerReplyWA() {
+  const txt = document.getElementById("ownerReplyOut").textContent;
+  window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
+}
+
+function copyReferralIntro() {
+  const txt = `Hi! This is the tech guy who built my website (laosprivatevantours.com) and 5-language auto-order tool. He made a 5-language QR + 24h AI helper for Vang Vieng hostels to save Booking/Agoda 15% fees and handle late-night Chinese/Korean guests. Free 7-day preview — happy to introduce you two!`;
+  navigator.clipboard.writeText(txt).then(() => showToast("✅ Intro message copied!")).catch(() => showToast("Copy failed"));
+}
+
+// 初始化
+renderGuestPane();
+generateOwnerReply();
+</script>
+</body>
+</html>
