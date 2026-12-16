@@ -1320,7 +1320,7 @@ function setLang(lang) {
   });
   const langMap = { zh: "zh-CN", en: "en", ko: "ko-KR", th: "th-TH", lo: "lo-LA" };
   guestMemory.language = langMap[lang] || lang;
-  setLang(currentLang);
+  renderPage();
   // 如果聊天记录只有欢迎语，同步刷新欢迎语语言
   const msgs = document.getElementById("chatMessages");
   if (msgs.children.length <= 1) {
