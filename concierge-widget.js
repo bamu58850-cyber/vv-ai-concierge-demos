@@ -248,7 +248,8 @@
     fab.innerHTML = `<span class="vv-dot"></span><span>24h AI Concierge</span>`;
 
     const panel = document.createElement("div");
-    panel.className = "vv-panel" + (autoOpen ? " open" : "");
+    panel.className = "vv-panel notranslate" + (autoOpen ? " open" : "");
+    panel.setAttribute("translate", "no");
     panel.id = "vv-panel";
     panel.innerHTML = `
       <div class="vv-head notranslate" translate="no">
