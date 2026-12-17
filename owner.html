@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>VV-Concierge · 老板手机极简接单 & 回1/2驾驶舱</title>
+<style>
+  :root {
+    --navy: #0F2942; --green: #16A34A; --orange: #D96B27;
+    --bg: #F3F6FA; --card: #FFFFFF; --border: #DCE4EE; --text: #0F172A; --muted: #52606D;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; background: var(--bg); color: var(--text); padding: 12px; }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 3px 12px rgba(15,41,66,0.05); }
+  .head { background: linear-gradient(135deg, #0F2942, #1B466D); color: #fff; border-radius: 16px; padding: 14px 15px; margin-bottom: 12px; }
+  .head-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .head h1 { font-size: 16px; font-weight: 900; }
+  .badge { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.18); }
+  .badge-pro { background: #F59E0B; color: #1E1B18; }
+  .badge-std { background: #38BDF8; color: #082032; }
+  .badge-basic { background: #94A3B8; color: #0F172A; }
+
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  select, input { border: 1.5px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 13px; background: #fff; outline: none; }
+  .btn { border: none; border-radius: 10px; padding: 9px 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  .btn-navy { background: var(--navy); color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-warn { background: #FFF1E6; color: #B44812; border: 1px solid #FDBA74; }
+  .btn-sky { background: #E0F2FE; color: #0369A1; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+
+  .lang-pills { display: flex; gap: 5px; margin-bottom: 10px; }
+  .lp { border: 1px solid var(--border); background: #F8FAFC; color: var(--muted); font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+  .lp.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+  .order-card { border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 12px; margin-bottom: 10px; background: #FCFDFE; }
+  .order-card.pending { border-color: #22C55E; background: #F4FDF7; }
+  .order-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+  .status-tag { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+  .st-pending { background: #DCFCE7; color: #15803D; }
+  .st-confirmed { background: #DBEAFE; color: #1D4ED8; }
+  .st-alt { background: #FFEDD5; color: #C2410C; }
+  .order-sum { background: #fff; border: 1px solid #E2E8F0; border-radius: 10px; padding: 9px 10px; font-size: 12.5px; white-space: pre-line; margin-bottom: 8px; }
+  .mem-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .mp { font-size: 11px; font-weight: 700; background: #FEF3C7; color: #92400E; padding: 2px 7px; border-radius: 6px; }
+  .sent-box { background: #ECFDF5; border: 1px dashed #22C55E; border-radius: 9px; padding: 8px 10px; font-size: 12px; color: #14532D; white-space: pre-line; margin-top: 8px; }
+
+  .switch-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; background: #F8FAFC; border: 1px solid var(--border); border-radius: 11px; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; }
+  .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #0F172A; color: #fff; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 999px; display: none; z-index: 99; }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 登录卡片 -->
+  <div class="card" id="loginCard">
+    <div style="font-size:15px; font-weight:900; color:var(--navy); margin-bottom:8px;">📲 老板手机极简接单驾驶舱（PIN 登录）</div>
+    <div class="row" style="margin-bottom:8px;">
+      <select id="selStore" style="flex:1;" onchange="fillDefaultPin()">
+        <option value="93_benjamin">#93 BENJAMIN TRANSPORTATION (车队)</option>
+        <option value="167_riverside">#167 Riverside Garden Hostel (青旅)</option>
+      </select>
+      <input id="inPin" type="text" value="930093" style="width:105px;" placeholder="6位PIN" />
+      <button class="btn btn-navy" onclick="loginOwner()">进入</button>
+    </div>
+    <div style="font-size:11.5px; color:var(--muted);">演示 PIN：#93 为 <b>930093</b> ｜ #167 为 <b>167167</b></div>
+  </div>
+
+  <!-- 主工作台 -->
+  <div id="mainApp" style="display:none;">
+    <div class="head">
+      <div class="head-top">
+        <div>
+          <h1 id="hStoreName">-</h1>
+          <div style="font-size:11.5px; opacity:0.85; margin-top:2px;" id="hSub">-</div>
+        </div>
+        <span class="badge" id="hTierBadge">-</span>
+      </div>
+      <div style="margin-top:9px; font-size:11.5px; background:rgba(255,255,255,0.12); padding:6px 9px; border-radius:9px;" id="hReferral"></div>
+    </div>
+
+    <!-- 尊享款微后台控制区 -->
+    <div class="card">
+      <div style="font-size:13.5px; font-weight:900; color:var(--navy); margin-bottom:8px;">🎛️ 实时接单开关 & 三档策略热测</div>
+      <div class="switch-bar">
+        <span id="availLabel">🟢 当前状态：正常接单中</span>
+        <button class="btn btn-navy" style="padding:6px 11px; font-size:11.5px;" onclick="toggleAvail()" id="btnToggleAvail">切换今日已满</button>
+      </div>
+      <div class="switch-bar" style="margin-bottom:0;">
+        <span>档位测试（切换后刷新左屏生效）</span>
+        <div class="row" style="gap:4px;">
+          <button class="lp" onclick="switchTier('basic')" id="tBasic">基础款</button>
+          <button class="lp" onclick="switchTier('standard')" id="tStd">进阶AI</button>
+          <button class="lp" onclick="switchTier('pro')" id="tPro">尊享VIP</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 待确认与历史订单流 -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div style="font-size:14.5px; font-weight:900; color:var(--navy);">📥 AI 转单队列（每 3 秒自动刷新）</div>
+        <button class="lp" onclick="fetchOrders()">🔄 刷新</button>
+      </div>
+      <div class="lang-pills">
+        <span style="font-size:11.5px; color:var(--muted); align-self:center;">老板看单语言：</span>
+        <button class="lp active" data-ol="zh" onclick="setOwnerLang('zh')">中文</button>
+        <button class="lp" data-ol="en" onclick="setOwnerLang('en')">English</button>
+        <button class="lp" data-ol="lo" onclick="setOwnerLang('lo')">ລາວ</button>
+      </div>
+      <div id="ordersBox"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const urlParams = new URLSearchParams(window.location.search);
+const API_BASE = (urlParams.get("api") || "https://vv-concierge-ai.vv-concierge-engine.workers.dev").replace(/\/$/, "");
+let currentStoreId = urlParams.get("store") || "93_benjamin";
+let currentPin = urlParams.get("pin") || (currentStoreId === "167_riverside" ? "167167" : "930093");
+let ownerLang = "zh";
+let currentStore = null;
+let refreshTimer = null;
+
+document.getElementById("selStore").value = currentStoreId;
+document.getElementById("inPin").value = currentPin;
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function fillDefaultPin() {
+  const sid = document.getElementById("selStore").value;
+  document.getElementById("inPin").value = sid === "167_riverside" ? "167167" : "930093";
+}
+
+function setOwnerLang(l) {
+  ownerLang = l;
+  document.querySelectorAll(".lang-pills .lp").forEach(b => b.classList.toggle("active", b.dataset.ol === l));
+  fetchOrders();
+}
+
+async function loginOwner() {
+  currentStoreId = document.getElementById("selStore").value;
+  currentPin = document.getElementById("inPin").value.trim();
+  const ok = await fetchOrders();
+  if (ok) {
+    document.getElementById("loginCard").style.display = "none";
+    document.getElementById("mainApp").style.display = "block";
+    if (refreshTimer) clearInterval(refreshTimer);
+    refreshTimer = setInterval(fetchOrders, 3000);
+  }
+}
+
+async function fetchOrders() {
+  try {
+    const resp = await fetch(`${API_BASE}/api/owner/orders?store_id=${encodeURIComponent(currentStoreId)}`, {
+      headers: { "X-Owner-Pin": currentPin }
+    });
+    if (!resp.ok) { toast("PIN 码错误"); return false; }
+    const data = await resp.json();
+    currentStore = data.store;
+
+    document.getElementById("hStoreName").textContent = currentStore.name;
+    document.getElementById("hSub").textContent = `WhatsApp: ${currentStore.whatsapp_display} · 试用至 ${currentStore.trial_expires_at || "-"}`;
+    const tb = document.getElementById("hTierBadge");
+    tb.textContent = data.effectiveTier.toUpperCase();
+    tb.className = "badge " + (data.effectiveTier === "pro" ? "badge-pro" : data.effectiveTier === "standard" ? "badge-std" : "badge-basic");
+
+    const ref = currentStore.referral_progress || { current: 0, target: 3, reward: "免1年使用权" };
+    document.getElementById("hReferral").textContent = `🎁 全员裂变进度：已成功引荐 ${ref.current} / ${ref.target} 家（满 ${ref.target} 家即享 ${ref.reward}）`;
+
+    document.getElementById("availLabel").textContent = currentStore.is_available ? "🟢 当前状态：正常接单中" : "🔴 当前状态：今日已满（AI自动劝改时段）";
+    document.getElementById("btnToggleAvail").textContent = currentStore.is_available ? "切换今日已满" : "恢复正常接单";
+
+    ["tBasic", "tStd", "tPro"].forEach(id => document.getElementById(id).classList.remove("active"));
+    if (currentStore.tier === "basic") document.getElementById("tBasic").classList.add("active");
+    if (currentStore.tier === "standard") document.getElementById("tStd").classList.add("active");
+    if (currentStore.tier === "pro") document.getElementById("tPro").classList.add("active");
+
+    renderOrders(data.orders || []);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function renderOrders(orders) {
+  const box = document.getElementById("ordersBox");
+  if (!orders.length) {
+    box.innerHTML = `<div style="text-align:center; padding:26px 10px; color:#64748b; font-size:13px;">暂无新单 —— 在左侧游客 AI 聊天窗发一条问价/接站/续住消息，这里 2 秒自动弹出！</div>`;
+    return;
+  }
+  // 保留正在输入的价格框内容防止 3 秒刷新冲掉
+  const savedPrices = {};
+  box.querySelectorAll("input[data-price-for]").forEach(inp => { savedPrices[inp.dataset.priceFor] = inp.value; });
+
+  box.innerHTML = "";
+  orders.forEach(o => {
+    const div = document.createElement("div");
+    div.className = "order-card " + (o.status === "pending" ? "pending" : "");
+    const sumText = ownerLang === "zh" ? o.owner_summary_zh : (ownerLang === "lo" ? o.owner_summary_lo : o.owner_summary_en);
+    const stClass = o.status === "pending" ? "st-pending" : (o.status === "confirmed" ? "st-confirmed" : "st-alt");
+    const stLabel = o.status === "pending" ? "待确认" : (o.status === "confirmed" ? "已回 1 确认" : "已回 2 改时段");
+    const defaultPrice = savedPrices[o.order_id] ?? (currentStore.category === "transport" ? "$110 USD (2,350,000 LAK)" : "$32 USD (Direct Save 15%)");
+
+    const memPills = [];
+    if (o.memory?.party_profile) memPills.push(`👥 ${o.memory.party_profile}`);
+    if (o.memory?.next_destination) memPills.push(`🚄 下一站: ${o.memory.next_destination}`);
+    if (o.memory?.preferences?.length) memPills.push(`💡 ${o.memory.preferences.join(", ")}`);
+
+    div.innerHTML = `
+      <div class="order-meta">
+        <span><b>${o.order_id}</b> · 客人语种: <b>${(o.guest_language || "en").toUpperCase()}</b></span>
+        <span class="status-tag ${stClass}">${stLabel}</span>
+      </div>
+      <div class="order-sum"></div>
+      ${memPills.length ? `<div class="mem-row">${memPills.map(p => `<span class="mp">${p}</span>`).join("")}</div>` : ""}
+      ${o.gps_pin ? `<div style="margin-bottom:8px;"><a class="btn btn-sky" href="${o.gps_pin.maps_url}" target="_blank">📍 Google Maps 一键导航去接客人 (${o.gps_pin.lat.toFixed(4)}, ${o.gps_pin.lng.toFixed(4)})</a></div>` : ""}
+      ${o.status === "pending" ? `
+        <div class="row" style="margin-bottom:8px;">
+          <input type="text" data-price-for="${o.order_id}" value="${defaultPrice}" style="flex:1;" placeholder="填入报价 (如 $110 / 2,350,000 LAK)" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+          <button class="btn btn-green" onclick="replyOrder('${o.order_id}', 1)">✅ 回 1 · 确认并自动翻译回复</button>
+          <button class="btn btn-warn" onclick="replyOrder('${o.order_id}', 2)">🔄 回 2 · 已满/建议改时段</button>
+        </div>
+      ` : `
+        <div class="sent-box"><b>已自动翻译推送给游客（${(o.guest_language || "en").toUpperCase()}）：</b>\n${o.owner_reply?.sent_text_to_guest || ""}</div>
+      `}
+    `;
+    div.querySelector(".order-sum").textContent = sumText;
+    box.appendChild(div);
+  });
+}
+
+async function replyOrder(orderId, code) {
+  const inp = document.querySelector(`input[data-price-for="${orderId}"]`);
+  const priceText = inp ? inp.value.trim() : "";
+  const resp = await fetch(`${API_BASE}/api/owner/reply`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Owner-Pin": currentPin },
+    body: JSON.stringify({ store_id: currentStoreId, order_id: orderId, action_code: code, price_text: priceText, include_payment: true })
+  });
+  const data = await resp.json();
+  if (data.ok) {
+    toast(code === 1 ? "✅ 已自动翻译为客人母语并推送！" : "🔄 已发送改时段建议给客人！");
+    fetchOrders();
+  }
+}
+
+async function toggleAvail() {
+  if (!currentStore) return;
+  await fetch(`${API_BASE}/api/owner/settings`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Owner-Pin": currentPin },
+    body: JSON.stringify({ store_id: currentStoreId, is_available: !currentStore.is_available })
+  });
+  toast("营业接单状态已实时生效！");
+  fetchOrders();
+}
+
+async function switchTier(tier) {
+  await fetch(`${API_BASE}/api/owner/settings`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Owner-Pin": currentPin },
+    body: JSON.stringify({ store_id: currentStoreId, tier })
+  });
+  toast(`已切换至 ${tier.toUpperCase()} 档（刷新左屏立刻见效）`);
+  fetchOrders();
+}
+
+// 如果 URL 带 autologin=1 自动登录（双屏沙盒用）
+if (urlParams.get("autologin") === "1") loginOwner();
+</script>
+</body>
+</html>
