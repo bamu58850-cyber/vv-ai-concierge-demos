@@ -1,10 +1,8 @@
 /**
- * VV-Concierge 1-Line Embeddable AI Widget (V1.3 Zero-Flicker Mobile Edition)
- * 用法：<script src=".../concierge-widget.js" data-store="93_benjamin" data-api="https://..."></script>
+ * VV-Concierge 1-Line Embeddable AI Widget (V1.4 Zero-Flicker + Live Human Takeover)
  * 特性：
- * - 零重绘脏检查：2.5秒轮询无新消息时绝不触碰 DOM，彻底 0 频闪
- * - 方案 A 清爽视野：客户画像记忆专注在老板驾驶舱展示，游客聊天窗不堆内部黄色标签
- * - 防浏览器自动翻译篡改品牌与关键按钮（translate="no"）
+ * - 零重绘脏检查，彻底 0 频闪
+ * - 支持老板一键人工接管：AI 自动静音，老板母语实时同传直达游客窗，支持绿色 WhatsApp 直连卡片
  */
 (function () {
   const scriptEl = document.currentScript;
@@ -22,6 +20,7 @@
   let storeData = null;
   let capabilities = {};
   let effectiveTier = "basic";
+  let humanTakeover = false;
   let lastMsgSig = "";
   let isSending = false;
 
@@ -50,11 +49,16 @@
         display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
       }
       .vv-head-title { font-size: 14px; font-weight: 800; }
-      .vv-head-sub { font-size: 11px; opacity: 0.85; margin-top: 2px; }
+      .vv-head-sub { font-size: 11px; opacity: 0.9; margin-top: 2px; }
       .vv-tier-pill {
         font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
         background: rgba(255,255,255,0.18); color: #fff; text-transform: uppercase;
       }
+      .vv-live-pill {
+        display: none; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+        background: #22c55e; color: #fff; margin-left: 5px;
+      }
+      .vv-live-pill.show { display: inline-block; }
       .vv-close { background: rgba(255,255,255,0.16); border: none; color: #fff; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 14px; flex-shrink: 0; }
       .vv-quick {
         background: #fff; border-bottom: 1px solid #e2e8f0; padding: 8px 10px;
@@ -76,7 +80,15 @@
       .vv-msg-owner {
         align-self: flex-start; background: #ecfdf5; border: 1.5px solid #22c55e; color: #14532d; border-bottom-left-radius: 4px;
       }
+      .vv-msg-sys {
+        align-self: center; background: #e2e8f0; color: #334155; font-size: 11px; font-weight: 700;
+        padding: 4px 10px; border-radius: 999px; max-width: 92%; text-align: center;
+      }
       .vv-owner-badge { display: inline-block; font-size: 10.5px; font-weight: 800; background: #16a34a; color: #fff; padding: 2px 7px; border-radius: 6px; margin-bottom: 5px; }
+      .vv-wa-btn {
+        display: inline-block; margin-top: 8px; background: #16a34a; color: #fff !important;
+        text-decoration: none; font-weight: 800; font-size: 12.5px; padding: 7px 13px; border-radius: 999px;
+      }
       .vv-typing { align-self: flex-start; font-size: 12px; color: #64748b; padding: 4px 8px; }
       .vv-pro-tools {
         background: #f1f5f9; border-top: 1px solid #e2e8f0; padding: 7px 10px;
@@ -102,11 +114,23 @@
     document.head.appendChild(style);
   }
 
+  function updateTakeoverBanner(flag) {
+    humanTakeover = Boolean(flag);
+    const pill = document.getElementById("vv-live-pill");
+    const sub = document.getElementById("vv-head-sub");
+    if (pill) pill.classList.toggle("show", humanTakeover);
+    if (sub) {
+      sub.textContent = humanTakeover
+        ? "👤 Owner Online (Live Translation Active)"
+        : "24/7 AI · EN / 中文 / 한국어 / ไทย / ລາວ";
+    }
+  }
+
   function renderMessages(list) {
     const box = document.getElementById("vv-msgs");
     if (!box) return;
     const sig = list.length ? `${list.length}:${list[list.length - 1].id || ""}` : "empty";
-    if (sig === lastMsgSig) return; // 无变化绝不重绘 DOM，彻底 0 频闪！
+    if (sig === lastMsgSig) return; // 零重绘防频闪锁
     lastMsgSig = sig;
 
     box.innerHTML = "";
@@ -119,13 +143,25 @@
     }
     list.forEach(m => {
       const div = document.createElement("div");
-      if (m.role === "user") {
+      if (m.role === "system_notice") {
+        div.className = "vv-msg-sys";
+        div.textContent = m.text;
+      } else if (m.role === "user") {
         div.className = "vv-msg vv-msg-user";
         div.textContent = m.text;
-      } else if (m.role === "owner_confirmed") {
+      } else if (m.role === "owner_confirmed" || m.role === "owner_human") {
         div.className = "vv-msg vv-msg-owner";
-        div.innerHTML = `<div class="vv-owner-badge notranslate" translate="no">${m.badge || "✅ Owner Confirmed"}</div><div></div>`;
-        div.lastChild.textContent = m.text;
+        div.innerHTML = `<div class="vv-owner-badge notranslate" translate="no">${m.badge || "👤 Owner Live"}</div><div></div>`;
+        div.querySelector("div:nth-child(2)").textContent = m.text;
+        if (m.whatsapp_url) {
+          const a = document.createElement("a");
+          a.className = "vv-wa-btn notranslate";
+          a.setAttribute("translate", "no");
+          a.href = m.whatsapp_url;
+          a.target = "_blank";
+          a.textContent = "💬 Open WhatsApp";
+          div.appendChild(a);
+        }
       } else {
         div.className = "vv-msg vv-msg-ai";
         div.textContent = m.text;
@@ -155,17 +191,19 @@
     const typing = document.createElement("div");
     typing.className = "vv-typing";
     typing.id = "vv-typing";
-    typing.textContent = "AI is replying...";
+    typing.textContent = humanTakeover ? "Sending to owner..." : "AI is replying...";
     box.appendChild(typing);
     box.scrollTop = box.scrollHeight;
 
     try {
-      await fetch(`${apiBase}/api/chat`, {
+      const resp = await fetch(`${apiBase}/api/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ store_id: storeId, session_id: sessionId, message: msg, gps_pin: gpsPin })
       });
-      lastMsgSig = ""; // 允许刷新拉回最新回复
+      const data = await resp.json();
+      if (typeof data.human_takeover === "boolean") updateTakeoverBanner(data.human_takeover);
+      lastMsgSig = "";
       await pollNow();
     } catch (e) {
       const tEl = document.getElementById("vv-typing");
@@ -185,9 +223,8 @@
     try {
       const resp = await fetch(`${apiBase}/api/poll?store_id=${encodeURIComponent(storeId)}&session_id=${encodeURIComponent(sessionId)}`);
       const data = await resp.json();
-      if (Array.isArray(data.messages)) {
-        renderMessages(data.messages);
-      }
+      if (typeof data.human_takeover === "boolean") updateTakeoverBanner(data.human_takeover);
+      if (Array.isArray(data.messages)) renderMessages(data.messages);
     } catch (_) {}
   }
 
@@ -197,12 +234,8 @@
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      pos => {
-        sendMessage("📍 I just shared my live GPS pickup location!", { lat: pos.coords.latitude, lng: pos.coords.longitude });
-      },
-      () => {
-        sendMessage("📍 [Demo Pin · Vang Vieng Railway Station] Please pick me up at this location!", { lat: 18.9234, lng: 102.4478 });
-      },
+      pos => sendMessage("📍 I just shared my live GPS pickup location!", { lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      () => sendMessage("📍 [Demo Pin · Vang Vieng Railway Station] Please pick me up at this location!", { lat: 18.9234, lng: 102.4478 }),
       { timeout: 4000 }
     );
   }
@@ -220,8 +253,8 @@
     panel.innerHTML = `
       <div class="vv-head notranslate" translate="no">
         <div>
-          <div class="vv-head-title">${storeData.name} <span class="vv-tier-pill">${effectiveTier}</span></div>
-          <div class="vv-head-sub">24/7 AI · EN / 中文 / 한국어 / ไทย / ລາວ</div>
+          <div class="vv-head-title">${storeData.name} <span class="vv-tier-pill">${effectiveTier}</span><span class="vv-live-pill" id="vv-live-pill">LIVE OWNER</span></div>
+          <div class="vv-head-sub" id="vv-head-sub">24/7 AI · EN / 中文 / 한국어 / ไทย / ລາວ</div>
         </div>
         <button class="vv-close" id="vv-close">✕</button>
       </div>
@@ -261,7 +294,7 @@
 
     renderMessages([]);
     pollNow();
-    setInterval(pollNow, 2500);
+    setInterval(pollNow, 2200);
   }
 
   async function init() {
@@ -272,11 +305,7 @@
       storeData = data.store;
       capabilities = data.capabilities || {};
       effectiveTier = data.effectiveTier || "basic";
-
-      if (!capabilities.ai_chat) {
-        console.info(`[VV-Concierge] ${storeId} is on Basic tier — AI widget gracefully hidden.`);
-        return;
-      }
+      if (!capabilities.ai_chat) return;
       injectStyles(storeData.theme || { primary: "#0F2942", accent: "#16A34A", tint: "#E0F2FE" });
       buildUI();
     } catch (e) {

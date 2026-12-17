@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-<title>VV-Concierge · 老板手机极简接单 & 回1/2驾驶舱</title>
+<title>VV-Concierge · Owner Mobile Cockpit & Live Human Chat</title>
 <style>
   :root {
     --navy: #0F2942; --green: #16A34A; --orange: #D96B27;
     --bg: #F3F6FA; --card: #FFFFFF; --border: #DCE4EE; --text: #0F172A; --muted: #52606D;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; background: var(--bg); color: var(--text); padding: 12px; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans Lao", sans-serif; background: var(--bg); color: var(--text); padding: 12px; }
   .wrap { max-width: 520px; margin: 0 auto; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 3px 12px rgba(15,41,66,0.05); }
   .head { background: linear-gradient(135deg, #0F2942, #1B466D); color: #fff; border-radius: 16px; padding: 14px 15px; margin-bottom: 12px; }
@@ -21,15 +21,16 @@
   .badge-std { background: #38BDF8; color: #082032; }
   .badge-basic { background: #94A3B8; color: #0F172A; }
 
+  .ui-bar { display: flex; justify-content: flex-end; gap: 5px; margin-bottom: 8px; }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   select, input { border: 1.5px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 13px; background: #fff; outline: none; }
-  .btn { border: none; border-radius: 10px; padding: 9px 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  .btn { border: none; border-radius: 10px; padding: 9px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
   .btn-navy { background: var(--navy); color: #fff; }
   .btn-green { background: var(--green); color: #fff; }
+  .btn-blue { background: #0284C7; color: #fff; }
   .btn-warn { background: #FFF1E6; color: #B44812; border: 1px solid #FDBA74; }
   .btn-sky { background: #E0F2FE; color: #0369A1; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
 
-  .lang-pills { display: flex; gap: 5px; margin-bottom: 10px; }
   .lp { border: 1px solid var(--border); background: #F8FAFC; color: var(--muted); font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
   .lp.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
@@ -46,25 +47,63 @@
   .sent-box { background: #ECFDF5; border: 1px dashed #22C55E; border-radius: 9px; padding: 8px 10px; font-size: 12px; color: #14532D; white-space: pre-line; margin-top: 8px; }
 
   .switch-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; background: #F8FAFC; border: 1px solid var(--border); border-radius: 11px; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; }
-  .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #0F172A; color: #fff; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 999px; display: none; z-index: 99; }
+
+  /* 老板人工接管双语实时聊天抽屉 */
+  .chat-modal {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 100;
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .chat-modal.open { display: flex; }
+  .chat-sheet {
+    width: 100%; max-width: 520px; height: 88vh; background: #F8FAFC;
+    border-radius: 20px 20px 0 0; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .chat-top {
+    background: var(--navy); color: #fff; padding: 12px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .chat-ctrl {
+    background: #FFFBEB; border-bottom: 1px solid #FDE68A; padding: 8px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 12px;
+  }
+  .chat-ctrl.live { background: #ECFDF5; border-bottom-color: #86EFAC; }
+  .chat-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .cm { max-width: 88%; padding: 9px 11px; border-radius: 13px; font-size: 12.5px; line-height: 1.48; white-space: pre-line; }
+  .cm-guest { align-self: flex-start; background: #fff; border: 1px solid #CBD5E1; color: #0F172A; }
+  .cm-ai { align-self: flex-end; background: #E2E8F0; color: #334155; font-size: 12px; }
+  .cm-owner { align-self: flex-end; background: #16A34A; color: #fff; }
+  .cm-sys { align-self: center; background: #E2E8F0; color: #475569; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+  .cm-sub { margin-top: 5px; padding-top: 5px; border-top: 1px dashed rgba(0,0,0,0.14); font-size: 11.5px; opacity: 0.9; }
+  .cm-owner .cm-sub { border-top-color: rgba(255,255,255,0.35); }
+  .chat-foot { background: #fff; border-top: 1px solid var(--border); padding: 9px 10px; display: flex; flex-direction: column; gap: 7px; }
+  .chat-input-row { display: flex; gap: 6px; }
+  .chat-input-row input { flex: 1; border-radius: 999px; padding: 9px 13px; }
+
+  .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #0F172A; color: #fff; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 999px; display: none; z-index: 150; }
   .toast.show { display: block; }
 </style>
 </head>
-<body>
+<body class="notranslate" translate="no">
 <div class="wrap">
+  <!-- 界面语言切换（支持 ?ui=en 给老外老板用） -->
+  <div class="ui-bar">
+    <button class="lp active" data-ui="zh" onclick="setUiLang('zh')">中文界面</button>
+    <button class="lp" data-ui="en" onclick="setUiLang('en')">English UI</button>
+    <button class="lp" data-ui="lo" onclick="setUiLang('lo')">ພາສາລາວ</button>
+  </div>
 
   <!-- 登录卡片 -->
   <div class="card" id="loginCard">
-    <div style="font-size:15px; font-weight:900; color:var(--navy); margin-bottom:8px;">📲 老板手机极简接单驾驶舱（PIN 登录）</div>
+    <div style="font-size:15px; font-weight:900; color:var(--navy); margin-bottom:8px;" id="tLoginTitle"></div>
     <div class="row" style="margin-bottom:8px;">
       <select id="selStore" style="flex:1;" onchange="fillDefaultPin()">
-        <option value="93_benjamin">#93 BENJAMIN TRANSPORTATION (车队)</option>
-        <option value="167_riverside">#167 Riverside Garden Hostel (青旅)</option>
+        <option value="93_benjamin">#93 BENJAMIN TRANSPORTATION</option>
+        <option value="167_riverside">#167 Riverside Garden Hostel</option>
       </select>
-      <input id="inPin" type="text" value="930093" style="width:105px;" placeholder="6位PIN" />
-      <button class="btn btn-navy" onclick="loginOwner()">进入</button>
+      <input id="inPin" type="text" value="930093" style="width:105px;" placeholder="PIN" />
+      <button class="btn btn-navy" onclick="loginOwner()" id="tLoginBtn"></button>
     </div>
-    <div style="font-size:11.5px; color:var(--muted);">演示 PIN：#93 为 <b>930093</b> ｜ #167 为 <b>167167</b></div>
+    <div style="font-size:11.5px; color:var(--muted);" id="tPinHint"></div>
   </div>
 
   <!-- 主工作台 -->
@@ -80,31 +119,31 @@
       <div style="margin-top:9px; font-size:11.5px; background:rgba(255,255,255,0.12); padding:6px 9px; border-radius:9px;" id="hReferral"></div>
     </div>
 
-    <!-- 尊享款微后台控制区 -->
+    <!-- 实时接单开关 -->
     <div class="card">
-      <div style="font-size:13.5px; font-weight:900; color:var(--navy); margin-bottom:8px;">🎛️ 实时接单开关 & 三档策略热测</div>
+      <div style="font-size:13.5px; font-weight:900; color:var(--navy); margin-bottom:8px;" id="tSwitchTitle"></div>
       <div class="switch-bar">
-        <span id="availLabel">🟢 当前状态：正常接单中</span>
-        <button class="btn btn-navy" style="padding:6px 11px; font-size:11.5px;" onclick="toggleAvail()" id="btnToggleAvail">切换今日已满</button>
+        <span id="availLabel">-</span>
+        <button class="btn btn-navy" style="padding:6px 11px; font-size:11.5px;" onclick="toggleAvail()" id="btnToggleAvail">-</button>
       </div>
       <div class="switch-bar" style="margin-bottom:0;">
-        <span>档位测试（切换后刷新左屏生效）</span>
+        <span id="tTierTestLabel">-</span>
         <div class="row" style="gap:4px;">
-          <button class="lp" onclick="switchTier('basic')" id="tBasic">基础款</button>
-          <button class="lp" onclick="switchTier('standard')" id="tStd">进阶AI</button>
-          <button class="lp" onclick="switchTier('pro')" id="tPro">尊享VIP</button>
+          <button class="lp" onclick="switchTier('basic')" id="tBasic">Basic</button>
+          <button class="lp" onclick="switchTier('standard')" id="tStd">Standard</button>
+          <button class="lp" onclick="switchTier('pro')" id="tPro">Pro VIP</button>
         </div>
       </div>
     </div>
 
-    <!-- 待确认与历史订单流 -->
+    <!-- AI 转单队列 -->
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <div style="font-size:14.5px; font-weight:900; color:var(--navy);">📥 AI 转单队列（每 3 秒自动刷新）</div>
-        <button class="lp" onclick="fetchOrders()">🔄 刷新</button>
+        <div style="font-size:14.5px; font-weight:900; color:var(--navy);" id="tQueueTitle"></div>
+        <button class="lp" onclick="lastOrdersSig=''; fetchOrders()" id="tRefreshBtn"></button>
       </div>
-      <div class="lang-pills">
-        <span style="font-size:11.5px; color:var(--muted); align-self:center;">老板看单语言：</span>
+      <div class="row" style="gap:5px; margin-bottom:10px;">
+        <span style="font-size:11.5px; color:var(--muted);" id="tSummaryLang"></span>
         <button class="lp active" data-ol="zh" onclick="setOwnerLang('zh')">中文</button>
         <button class="lp" data-ol="en" onclick="setOwnerLang('en')">English</button>
         <button class="lp" data-ol="lo" onclick="setOwnerLang('lo')">ລາວ</button>
@@ -113,17 +152,188 @@
     </div>
   </div>
 </div>
+
+<!-- 老板人工介入双语实时聊天抽屉 -->
+<div class="chat-modal" id="chatModal">
+  <div class="chat-sheet">
+    <div class="chat-top">
+      <div>
+        <div style="font-size:14px; font-weight:900;" id="cmTitle">Live Chat</div>
+        <div style="font-size:11px; opacity:0.85;" id="cmSub">-</div>
+      </div>
+      <button class="btn" style="background:rgba(255,255,255,0.18); color:#fff; padding:5px 10px;" onclick="closeLiveChat()">✕</button>
+    </div>
+
+    <div class="chat-ctrl" id="cmCtrlBar">
+      <span id="cmModeTxt" style="font-weight:800;">-</span>
+      <button class="btn btn-navy" style="padding:5px 10px; font-size:11.5px;" onclick="toggleTakeover()" id="cmTakeoverBtn">-</button>
+    </div>
+
+    <div class="chat-body" id="cmBody"></div>
+
+    <div class="chat-foot">
+      <div class="chat-input-row">
+        <input type="text" id="cmInput" placeholder="输入您的回复（自动 1 秒翻译成客人母语发送）..." onkeydown="if(event.key==='Enter') sendOwnerLiveMsg()" />
+        <button class="btn btn-green" onclick="sendOwnerLiveMsg()" id="cmSendBtn">发送</button>
+      </div>
+      <div class="row" style="justify-content:space-between;">
+        <button class="btn btn-sky" style="font-size:11.5px; padding:6px 10px;" onclick="sendWhatsAppInvite()" id="cmWaBtn">📲 邀客人直连 WhatsApp</button>
+        <span style="font-size:11px; color:var(--muted);" id="cmAutoHint"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
+const UI_DICT = {
+  zh: {
+    loginTitle: "📲 老板手机极简接单驾驶舱（PIN 登录）",
+    loginBtn: "进入",
+    pinHint: "演示 PIN：#93 为 930093 ｜ #167 为 167167",
+    switchTitle: "🎛️ 实时接单开关 & 三档策略热测",
+    availOpen: "🟢 当前状态：正常接单中",
+    availBusy: "🔴 当前状态：今日已满（AI自动劝改时段）",
+    btnToBusy: "切换今日已满",
+    btnToOpen: "恢复正常接单",
+    tierTest: "档位测试（切换后刷新游客页）",
+    queueTitle: "📥 AI 转单队列（每 3 秒自动刷新）",
+    refresh: "🔄 刷新",
+    summaryLang: "看单语言：",
+    emptyQueue: "暂无新单 —— 游客在 AI 聊天窗咨询或喊“转人工”后，这里 3 秒自动弹出！",
+    pricePh: "选填报价（如 $110 USD，纯转人工咨询可留空）",
+    btnLiveChat: "💬 人工介入聊天（双语同传）",
+    btnConfirm1: "✅ 回 1 · 确认接单",
+    btnAlt2: "🔄 回 2 · 改时段",
+    stPending: "待处理",
+    stConfirmed: "已回 1 确认",
+    stAlt: "已回 2 改时段",
+    navGps: "📍 Google Maps 一键导航接客人",
+    modeLive: "👤 人工接管中（AI 已静音不抢话）",
+    modeAi: "🤖 当前由 AI 自动值守",
+    btnStopLive: "🤖 交回 AI 托管",
+    btnStartLive: "👤 立即接管（暂停 AI）",
+    chatPh: "打中文/英文/老挝语，1 秒自动翻成客人母语发送...",
+    send: "发送",
+    waBtn: "📲 邀客人直连 WhatsApp",
+    autoHint: "发送即自动开启人工接管，AI 不会抢话"
+  },
+  en: {
+    loginTitle: "📲 Owner Mobile Cockpit (PIN Login)",
+    loginBtn: "Sign In",
+    pinHint: "Demo PIN: #93 = 930093 | #167 = 167167",
+    switchTitle: "🎛️ Live Availability & Plan Controls",
+    availOpen: "🟢 Status: Open for Bookings",
+    availBusy: "🔴 Status: Busy / Full Today",
+    btnToBusy: "Mark Full Today",
+    btnToOpen: "Re-open Bookings",
+    tierTest: "Plan Tier (Refresh guest page)",
+    queueTitle: "📥 Live AI Leads & Requests (Auto-refresh)",
+    refresh: "🔄 Refresh",
+    summaryLang: "Summary:",
+    emptyQueue: "No leads yet — when a guest chats or asks for a human, it appears here within 3 seconds.",
+    pricePh: "Optional exact quote (e.g. $110 USD — leave blank if just chatting)",
+    btnLiveChat: "💬 Join Live Chat (Auto-Translate)",
+    btnConfirm1: "✅ Reply 1 · Confirm",
+    btnAlt2: "🔄 Reply 2 · Alt Time",
+    stPending: "Pending",
+    stConfirmed: "Confirmed",
+    stAlt: "Alt Sent",
+    navGps: "📍 Navigate to Guest GPS Pin",
+    modeLive: "👤 Human Takeover Active (AI Paused)",
+    modeAi: "🤖 24h AI Concierge Active",
+    btnStopLive: "🤖 Hand Back to AI",
+    btnStartLive: "👤 Take Over Chat",
+    chatPh: "Type in English/Lao — auto-translates to guest's language...",
+    send: "Send",
+    waBtn: "📲 Invite Guest to WhatsApp",
+    autoHint: "Sending a message automatically pauses AI"
+  },
+  lo: {
+    loginTitle: "📲 ໜ້າຈໍຮັບອໍເດີເຈົ້າຂອງຮ້ານ (PIN)",
+    loginBtn: "ເຂົ້າລະບົບ",
+    pinHint: "PIN ທົດສອບ: #93 = 930093 | #167 = 167167",
+    switchTitle: "🎛️ ສະຖານະຮັບຈອງ & ແພັກເກັດ",
+    availOpen: "🟢 ສະຖານະ: ເປີດຮັບຈອງປົກກະຕິ",
+    availBusy: "🔴 ສະຖານະ: ມື້ນີ້ເຕັມແລ້ວ",
+    btnToBusy: "ປິດຮັບມື້ນີ້",
+    btnToOpen: "ເປີດຮັບຈອງ",
+    tierTest: "ທົດສອບແພັກເກັດ",
+    queueTitle: "📥 ລາຍການອໍເດີຈາກ AI (ອັບເດດທຸກ 3 ວິນາທີ)",
+    refresh: "🔄 ໂຫຼດໃໝ່",
+    summaryLang: "ພາສາສະຫຼຸບ:",
+    emptyQueue: "ຍັງບໍ່ມີອໍເດີໃໝ່.",
+    pricePh: "ໃສ່ລາຄາ (ເຊັ່ນ $110 USD)",
+    btnLiveChat: "💬 ເຂົ້າລົມກັບແຂກໂດຍກົງ (ແປອັດຕະໂນມັດ)",
+    btnConfirm1: "✅ ຕອບ 1 · ຢືນຢັນ",
+    btnAlt2: "🔄 ຕອບ 2 · ປ່ຽນເວລາ",
+    stPending: "ລໍຖ້າຢືນຢັນ",
+    stConfirmed: "ຢືນຢັນແລ້ວ",
+    stAlt: "ແນະນຳເວລາໃໝ່",
+    navGps: "📍 ເປີດ Google Maps ໄປຮັບແຂກ",
+    modeLive: "👤 ເຈົ້າຂອງກຳລັງແຊັດໂດຍກົງ (ຢຸດ AI ຊົ່ວຄາວ)",
+    modeAi: "🤖 AI ກຳລັງຕອບອັດຕະໂນມັດ",
+    btnStopLive: "🤖 ສົ່ງຄືນໃຫ້ AI",
+    btnStartLive: "👤 ເຂົ້າລົມເອງ (ຢຸດ AI)",
+    chatPh: "ພິມພາສາລາວ/ອັງກິດ ແປສົ່ງແຂກອັດຕະໂນມັດ...",
+    send: "ສົ່ງ",
+    waBtn: "📲 ຊວນແຂກແຊັດ WhatsApp",
+    autoHint: "ສົ່ງຂໍ້ຄວາມຈະຢຸດ AI ອັດຕະໂນມັດ"
+  }
+};
+
 const urlParams = new URLSearchParams(window.location.search);
 const API_BASE = (urlParams.get("api") || "https://vv-concierge-ai.vv-concierge-engine.workers.dev").replace(/\/$/, "");
+let uiLang = ["zh","en","lo"].includes(urlParams.get("ui")) ? urlParams.get("ui") : "zh";
+let ownerLang = uiLang;
 let currentStoreId = urlParams.get("store") || "93_benjamin";
 let currentPin = urlParams.get("pin") || (currentStoreId === "167_riverside" ? "167167" : "930093");
-let ownerLang = "zh";
 let currentStore = null;
 let refreshTimer = null;
 let lastOrdersSig = "";
+
+let activeChatSessionId = null;
+let activeGuestLang = "en";
+let activeTakeover = false;
+let lastChatSig = "";
+let chatPollTimer = null;
+
+document.getElementById("selStore").value = currentStoreId;
+document.getElementById("inPin").value = currentPin;
+
+function t(key) { return (UI_DICT[uiLang] || UI_DICT.en)[key] || key; }
+
+function applyUiText() {
+  document.querySelectorAll(".ui-bar .lp").forEach(b => b.classList.toggle("active", b.dataset.ui === uiLang));
+  document.getElementById("tLoginTitle").textContent = t("loginTitle");
+  document.getElementById("tLoginBtn").textContent = t("loginBtn");
+  document.getElementById("tPinHint").textContent = t("pinHint");
+  document.getElementById("tSwitchTitle").textContent = t("switchTitle");
+  document.getElementById("tTierTestLabel").textContent = t("tierTest");
+  document.getElementById("tQueueTitle").textContent = t("queueTitle");
+  document.getElementById("tRefreshBtn").textContent = t("refresh");
+  document.getElementById("tSummaryLang").textContent = t("summaryLang");
+  document.getElementById("cmInput").placeholder = t("chatPh");
+  document.getElementById("cmSendBtn").textContent = t("send");
+  document.getElementById("cmWaBtn").textContent = t("waBtn");
+  document.getElementById("cmAutoHint").textContent = t("autoHint");
+  if (currentStore) {
+    document.getElementById("availLabel").textContent = currentStore.is_available ? t("availOpen") : t("availBusy");
+    document.getElementById("btnToggleAvail").textContent = currentStore.is_available ? t("btnToBusy") : t("btnToOpen");
+  }
+}
+
+function setUiLang(l) {
+  uiLang = l;
+  ownerLang = l;
+  lastOrdersSig = "";
+  lastChatSig = "";
+  document.querySelectorAll("[data-ol]").forEach(b => b.classList.toggle("active", b.dataset.ol === l));
+  applyUiText();
+  if (currentStore) fetchOrders();
+  if (activeChatSessionId) pollActiveChat();
+}
 
 function isValidVal(v) {
   if (!v) return false;
@@ -131,9 +341,6 @@ function isValidVal(v) {
   if (!s) return false;
   return !/^(未确认|待确认|未知|暂无|none|null|n\/a|tbd|unknown|not specified)/i.test(s);
 }
-
-document.getElementById("selStore").value = currentStoreId;
-document.getElementById("inPin").value = currentPin;
 
 function toast(msg) {
   const el = document.getElementById("toast");
@@ -150,7 +357,7 @@ function fillDefaultPin() {
 function setOwnerLang(l) {
   ownerLang = l;
   lastOrdersSig = "";
-  document.querySelectorAll(".lang-pills .lp").forEach(b => b.classList.toggle("active", b.dataset.ol === l));
+  document.querySelectorAll("[data-ol]").forEach(b => b.classList.toggle("active", b.dataset.ol === l));
   fetchOrders();
 }
 
@@ -171,22 +378,22 @@ async function fetchOrders() {
     const resp = await fetch(`${API_BASE}/api/owner/orders?store_id=${encodeURIComponent(currentStoreId)}`, {
       headers: { "X-Owner-Pin": currentPin }
     });
-    if (!resp.ok) { toast("PIN 码错误"); return false; }
+    if (!resp.ok) { toast("Invalid PIN"); return false; }
     const data = await resp.json();
     currentStore = data.store;
 
     document.getElementById("hStoreName").textContent = currentStore.name;
-    document.getElementById("hSub").textContent = `WhatsApp: ${currentStore.whatsapp_display} · 试用至 ${currentStore.trial_expires_at || "-"}`;
+    document.getElementById("hSub").textContent = `WhatsApp: ${currentStore.whatsapp_display} · Trial until ${currentStore.trial_expires_at || "-"}`;
     const tb = document.getElementById("hTierBadge");
     tb.textContent = data.effectiveTier.toUpperCase();
     tb.className = "badge " + (data.effectiveTier === "pro" ? "badge-pro" : data.effectiveTier === "standard" ? "badge-std" : "badge-basic");
 
-    const ref = currentStore.referral_progress || { current: 0, target: 3, reward: "免1年使用权" };
-    document.getElementById("hReferral").textContent = `🎁 全员裂变进度：已成功引荐 ${ref.current} / ${ref.target} 家（满 ${ref.target} 家即享 ${ref.reward}）`;
+    const ref = currentStore.referral_progress || { current: 0, target: 3, reward: "1-Year Free Upgrade" };
+    document.getElementById("hReferral").textContent = uiLang === "zh"
+      ? `🎁 全员裂变进度：已引荐 ${ref.current} / ${ref.target} 家（满 ${ref.target} 家免 1 年）`
+      : `🎁 Referral Progress: ${ref.current} / ${ref.target} friends (${ref.reward})`;
 
-    document.getElementById("availLabel").textContent = currentStore.is_available ? "🟢 当前状态：正常接单中" : "🔴 当前状态：今日已满（AI自动劝改时段）";
-    document.getElementById("btnToggleAvail").textContent = currentStore.is_available ? "切换今日已满" : "恢复正常接单";
-
+    applyUiText();
     ["tBasic", "tStd", "tPro"].forEach(id => document.getElementById(id).classList.remove("active"));
     if (currentStore.tier === "basic") document.getElementById("tBasic").classList.add("active");
     if (currentStore.tier === "standard") document.getElementById("tStd").classList.add("active");
@@ -201,12 +408,12 @@ async function fetchOrders() {
 
 function renderOrders(orders) {
   const box = document.getElementById("ordersBox");
-  const sig = ownerLang + "|" + orders.map(o => `${o.order_id}:${o.status}:${o.owner_reply?.replied_at || ""}`).join(",");
-  if (sig === lastOrdersSig) return; // 无变化绝不重绘，防止闪烁及打断老板输入报价
+  const sig = `${uiLang}|${ownerLang}|` + orders.map(o => `${o.order_id}:${o.status}:${o.owner_reply?.replied_at || ""}`).join(",");
+  if (sig === lastOrdersSig) return;
   lastOrdersSig = sig;
 
   if (!orders.length) {
-    box.innerHTML = `<div style="text-align:center; padding:26px 10px; color:#64748b; font-size:13px;">暂无新单 —— 在游客 AI 聊天窗发一条问价/接站/续住消息，这里 3 秒自动弹出！</div>`;
+    box.innerHTML = `<div style="text-align:center; padding:26px 10px; color:#64748b; font-size:13px;">${t("emptyQueue")}</div>`;
     return;
   }
   const savedPrices = {};
@@ -218,33 +425,34 @@ function renderOrders(orders) {
     div.className = "order-card " + (o.status === "pending" ? "pending" : "");
     const sumText = ownerLang === "zh" ? o.owner_summary_zh : (ownerLang === "lo" ? o.owner_summary_lo : o.owner_summary_en);
     const stClass = o.status === "pending" ? "st-pending" : (o.status === "confirmed" ? "st-confirmed" : "st-alt");
-    const stLabel = o.status === "pending" ? "待确认" : (o.status === "confirmed" ? "已回 1 确认" : "已回 2 改时段");
-    const defaultPrice = savedPrices[o.order_id] ?? (currentStore.category === "transport" ? "$110 USD (2,350,000 LAK)" : "$32 USD (Direct Save 15%)");
+    const stLabel = o.status === "pending" ? t("stPending") : (o.status === "confirmed" ? t("stConfirmed") : t("stAlt"));
+    const curPrice = savedPrices[o.order_id] ?? "";
 
     const memPills = [];
     if (isValidVal(o.memory?.party_profile)) memPills.push(`👥 ${o.memory.party_profile}`);
-    if (isValidVal(o.memory?.next_destination)) memPills.push(`🚄 下一站: ${o.memory.next_destination}`);
+    if (isValidVal(o.memory?.next_destination)) memPills.push(`🚄 ${o.memory.next_destination}`);
     const cleanPrefs = (o.memory?.preferences || []).filter(isValidVal);
     if (cleanPrefs.length) memPills.push(`💡 ${cleanPrefs.join(", ")}`);
 
     div.innerHTML = `
       <div class="order-meta">
-        <span><b>${o.order_id}</b> · 客人语种: <b>${(o.guest_language || "en").toUpperCase()}</b></span>
+        <span><b>${o.order_id}</b> · Guest: <b>${(o.guest_language || "en").toUpperCase()}</b></span>
         <span class="status-tag ${stClass}">${stLabel}</span>
       </div>
       <div class="order-sum"></div>
       ${memPills.length ? `<div class="mem-row">${memPills.map(p => `<span class="mp">${p}</span>`).join("")}</div>` : ""}
-      ${o.gps_pin ? `<div style="margin-bottom:8px;"><a class="btn btn-sky" href="${o.gps_pin.maps_url}" target="_blank">📍 Google Maps 一键导航去接客人 (${o.gps_pin.lat.toFixed(4)}, ${o.gps_pin.lng.toFixed(4)})</a></div>` : ""}
+      ${o.gps_pin ? `<div style="margin-bottom:8px;"><a class="btn btn-sky" href="${o.gps_pin.maps_url}" target="_blank">${t("navGps")} (${o.gps_pin.lat.toFixed(4)}, ${o.gps_pin.lng.toFixed(4)})</a></div>` : ""}
+      <button class="btn btn-blue" style="width:100%; margin-bottom:8px;" onclick="openLiveChat('${o.session_id}', '${o.order_id}', '${o.guest_language || "en"}')">${t("btnLiveChat")}</button>
       ${o.status === "pending" ? `
         <div class="row" style="margin-bottom:8px;">
-          <input type="text" data-price-for="${o.order_id}" value="${defaultPrice}" style="flex:1;" placeholder="填入报价 (如 $110 / 2,350,000 LAK)" />
+          <input type="text" data-price-for="${o.order_id}" value="${curPrice}" style="flex:1;" placeholder="${t("pricePh")}" />
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
-          <button class="btn btn-green" onclick="replyOrder('${o.order_id}', 1)">✅ 回 1 · 确认并自动翻译回复</button>
-          <button class="btn btn-warn" onclick="replyOrder('${o.order_id}', 2)">🔄 回 2 · 已满/建议改时段</button>
+          <button class="btn btn-green" onclick="replyOrder('${o.order_id}', 1)">${t("btnConfirm1")}</button>
+          <button class="btn btn-warn" onclick="replyOrder('${o.order_id}', 2)">${t("btnAlt2")}</button>
         </div>
       ` : `
-        <div class="sent-box"><b>已自动翻译推送给游客（${(o.guest_language || "en").toUpperCase()}）：</b>\n${o.owner_reply?.sent_text_to_guest || ""}</div>
+        <div class="sent-box"><b>Sent (${(o.guest_language || "en").toUpperCase()}):</b>\n${o.owner_reply?.sent_text_to_guest || ""}</div>
       `}
     `;
     div.querySelector(".order-sum").textContent = sumText;
@@ -262,7 +470,8 @@ async function replyOrder(orderId, code) {
   });
   const data = await resp.json();
   if (data.ok) {
-    toast(code === 1 ? "✅ 已自动翻译为客人母语并推送！" : "🔄 已发送改时段建议给客人！");
+    toast("✅ Sent!");
+    lastOrdersSig = "";
     fetchOrders();
   }
 }
@@ -274,7 +483,7 @@ async function toggleAvail() {
     headers: { "Content-Type": "application/json", "X-Owner-Pin": currentPin },
     body: JSON.stringify({ store_id: currentStoreId, is_available: !currentStore.is_available })
   });
-  toast("营业接单状态已实时生效！");
+  toast("Updated!");
   fetchOrders();
 }
 
@@ -284,11 +493,144 @@ async function switchTier(tier) {
     headers: { "Content-Type": "application/json", "X-Owner-Pin": currentPin },
     body: JSON.stringify({ store_id: currentStoreId, tier })
   });
-  toast(`已切换至 ${tier.toUpperCase()} 档（刷新左屏立刻见效）`);
+  toast(`Tier -> ${tier.toUpperCase()}`);
   fetchOrders();
 }
 
-// 如果 URL 带 autologin=1 自动登录（双屏沙盒用）
+/* ==================== 老板人工接入双语实时聊天抽屉 ==================== */
+async function openLiveChat(sessionId, orderId, guestLang) {
+  activeChatSessionId = sessionId;
+  activeGuestLang = guestLang || "en";
+  lastChatSig = "";
+  document.getElementById("cmTitle").textContent = `${orderId} · Live Chat`;
+  document.getElementById("cmSub").textContent = `Guest Language: ${activeGuestLang.toUpperCase()} (Auto-Translated)`;
+  document.getElementById("chatModal").classList.add("open");
+  await pollActiveChat();
+  if (chatPollTimer) clearInterval(chatPollTimer);
+  chatPollTimer = setInterval(pollActiveChat, 2200);
+}
+
+function closeLiveChat() {
+  document.getElementById("chatModal").classList.remove("open");
+  if (chatPollTimer) clearInterval(chatPollTimer);
+  activeChatSessionId = null;
+}
+
+function updateTakeoverUi(flag) {
+  activeTakeover = Boolean(flag);
+  const bar = document.getElementById("cmCtrlBar");
+  bar.classList.toggle("live", activeTakeover);
+  document.getElementById("cmModeTxt").textContent = activeTakeover ? t("modeLive") : t("modeAi");
+  document.getElementById("cmTakeoverBtn").textContent = activeTakeover ? t("btnStopLive") : t("btnStartLive");
+}
+
+async function pollActiveChat() {
+  if (!activeChatSessionId) return;
+  try {
+    const resp = await fetch(`${API_BASE}/api/owner/session?store_id=${encodeURIComponent(currentStoreId)}&session_id=${encodeURIComponent(activeChatSessionId)}`, {
+      headers: { "X-Owner-Pin": currentPin }
+    });
+    const data = await resp.json();
+    if (!data.ok) return;
+    activeGuestLang = data.guest_language || activeGuestLang;
+    updateTakeoverUi(data.human_takeover);
+
+    const msgs = data.messages || [];
+    const sig = `${uiLang}|${msgs.length}|${msgs.length ? msgs[msgs.length - 1].id : ""}`;
+    if (sig === lastChatSig) return;
+    lastChatSig = sig;
+
+    const body = document.getElementById("cmBody");
+    body.innerHTML = "";
+    msgs.forEach(m => {
+      const d = document.createElement("div");
+      if (m.role === "system_notice") {
+        d.className = "cm-sys";
+        d.textContent = m.text;
+      } else if (m.role === "user") {
+        d.className = "cm cm-guest";
+        const tr = uiLang === "zh" ? m.tr_zh : m.tr_en;
+        d.textContent = m.text;
+        if (tr && tr.trim() && tr.trim() !== m.text.trim()) {
+          const sub = document.createElement("div");
+          sub.className = "cm-sub";
+          sub.textContent = `🌐 ${tr}`;
+          d.appendChild(sub);
+        }
+      } else if (m.role === "owner_human" || m.role === "owner_confirmed") {
+        d.className = "cm cm-owner";
+        d.textContent = m.owner_original ? m.owner_original : m.text;
+        if (m.owner_original && m.text && m.text !== m.owner_original) {
+          const sub = document.createElement("div");
+          sub.className = "cm-sub";
+          sub.textContent = `📤 (${activeGuestLang.toUpperCase()}): ${m.text}`;
+          d.appendChild(sub);
+        }
+      } else {
+        d.className = "cm cm-ai";
+        d.textContent = `🤖 AI: ${m.text}`;
+      }
+      body.appendChild(d);
+    });
+    body.scrollTop = body.scrollHeight;
+  } catch (_) {}
+}
+
+async function toggleTakeover() {
+  if (!activeChatSessionId) return;
+  const resp = await fetch(`${API_BASE}/api/owner/takeover`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Owner-Pin": currentPin },
+    body: JSON.stringify({ store_id: currentStoreId, session_id: activeChatSessionId, enabled: !activeTakeover })
+  });
+  const data = await resp.json();
+  if (data.ok) {
+    updateTakeoverUi(data.human_takeover);
+    lastChatSig = "";
+    await pollActiveChat();
+    toast(data.human_takeover ? "👤 Live takeover ON (AI paused)" : "🤖 Back to 24h AI");
+  }
+}
+
+async function sendOwnerLiveMsg() {
+  const inp = document.getElementById("cmInput");
+  const text = inp.value.trim();
+  if (!text || !activeChatSessionId) return;
+  inp.value = "";
+  const btn = document.getElementById("cmSendBtn");
+  btn.disabled = true;
+  try {
+    const resp = await fetch(`${API_BASE}/api/owner/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Owner-Pin": currentPin },
+      body: JSON.stringify({ store_id: currentStoreId, session_id: activeChatSessionId, text })
+    });
+    const data = await resp.json();
+    if (data.ok) {
+      lastChatSig = "";
+      await pollActiveChat();
+    }
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function sendWhatsAppInvite() {
+  if (!activeChatSessionId) return;
+  const resp = await fetch(`${API_BASE}/api/owner/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Owner-Pin": currentPin },
+    body: JSON.stringify({ store_id: currentStoreId, session_id: activeChatSessionId, invite_whatsapp: true })
+  });
+  const data = await resp.json();
+  if (data.ok) {
+    toast("📲 WhatsApp link sent to guest!");
+    lastChatSig = "";
+    await pollActiveChat();
+  }
+}
+
+applyUiText();
 if (urlParams.get("autologin") === "1") loginOwner();
 </script>
 </body>
