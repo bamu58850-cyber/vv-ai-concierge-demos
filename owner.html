@@ -123,6 +123,14 @@ let currentPin = urlParams.get("pin") || (currentStoreId === "167_riverside" ? "
 let ownerLang = "zh";
 let currentStore = null;
 let refreshTimer = null;
+let lastOrdersSig = "";
+
+function isValidVal(v) {
+  if (!v) return false;
+  const s = String(v).trim();
+  if (!s) return false;
+  return !/^(未确认|待确认|未知|暂无|none|null|n\/a|tbd|unknown|not specified)/i.test(s);
+}
 
 document.getElementById("selStore").value = currentStoreId;
 document.getElementById("inPin").value = currentPin;
@@ -141,6 +149,7 @@ function fillDefaultPin() {
 
 function setOwnerLang(l) {
   ownerLang = l;
+  lastOrdersSig = "";
   document.querySelectorAll(".lang-pills .lp").forEach(b => b.classList.toggle("active", b.dataset.ol === l));
   fetchOrders();
 }
@@ -192,11 +201,14 @@ async function fetchOrders() {
 
 function renderOrders(orders) {
   const box = document.getElementById("ordersBox");
+  const sig = ownerLang + "|" + orders.map(o => `${o.order_id}:${o.status}:${o.owner_reply?.replied_at || ""}`).join(",");
+  if (sig === lastOrdersSig) return; // 无变化绝不重绘，防止闪烁及打断老板输入报价
+  lastOrdersSig = sig;
+
   if (!orders.length) {
-    box.innerHTML = `<div style="text-align:center; padding:26px 10px; color:#64748b; font-size:13px;">暂无新单 —— 在左侧游客 AI 聊天窗发一条问价/接站/续住消息，这里 2 秒自动弹出！</div>`;
+    box.innerHTML = `<div style="text-align:center; padding:26px 10px; color:#64748b; font-size:13px;">暂无新单 —— 在游客 AI 聊天窗发一条问价/接站/续住消息，这里 3 秒自动弹出！</div>`;
     return;
   }
-  // 保留正在输入的价格框内容防止 3 秒刷新冲掉
   const savedPrices = {};
   box.querySelectorAll("input[data-price-for]").forEach(inp => { savedPrices[inp.dataset.priceFor] = inp.value; });
 
@@ -210,9 +222,10 @@ function renderOrders(orders) {
     const defaultPrice = savedPrices[o.order_id] ?? (currentStore.category === "transport" ? "$110 USD (2,350,000 LAK)" : "$32 USD (Direct Save 15%)");
 
     const memPills = [];
-    if (o.memory?.party_profile) memPills.push(`👥 ${o.memory.party_profile}`);
-    if (o.memory?.next_destination) memPills.push(`🚄 下一站: ${o.memory.next_destination}`);
-    if (o.memory?.preferences?.length) memPills.push(`💡 ${o.memory.preferences.join(", ")}`);
+    if (isValidVal(o.memory?.party_profile)) memPills.push(`👥 ${o.memory.party_profile}`);
+    if (isValidVal(o.memory?.next_destination)) memPills.push(`🚄 下一站: ${o.memory.next_destination}`);
+    const cleanPrefs = (o.memory?.preferences || []).filter(isValidVal);
+    if (cleanPrefs.length) memPills.push(`💡 ${cleanPrefs.join(", ")}`);
 
     div.innerHTML = `
       <div class="order-meta">
