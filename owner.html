@@ -96,10 +96,7 @@
   <div class="card" id="loginCard">
     <div style="font-size:15px; font-weight:900; color:var(--navy); margin-bottom:8px;" id="tLoginTitle"></div>
     <div class="row" style="margin-bottom:8px;">
-      <select id="selStore" style="flex:1;" onchange="fillDefaultPin()">
-        <option value="93_benjamin">#93 BENJAMIN TRANSPORTATION</option>
-        <option value="167_riverside">#167 Riverside Garden Hostel</option>
-      </select>
+      <input id="inStoreId" type="text" style="flex:1;" placeholder="Store ID (e.g. 93_benjamin)" />
       <input id="inPin" type="text" value="930093" style="width:105px;" placeholder="PIN" />
       <button class="btn btn-navy" onclick="loginOwner()" id="tLoginBtn"></button>
     </div>
@@ -118,6 +115,14 @@
       </div>
       <div style="margin-top:9px; font-size:11.5px; background:rgba(255,255,255,0.12); padding:6px 9px; border-radius:9px;" id="hReferral"></div>
     </div>
+
+    <!-- 老板端两大主标签：接单 vs 传图(限5张)&简介 -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:12px;">
+      <button class="btn btn-navy" id="tabOrdersBtn" onclick="switchOwnerTab('orders')">📥 接单 & 人工聊</button>
+      <button class="btn btn-sky" id="tabPhotosBtn" onclick="switchOwnerTab('photos')">📷 传图(0/5) & 简介</button>
+    </div>
+
+    <div id="panelOrders">
 
     <!-- 实时接单开关 -->
     <div class="card">
@@ -149,6 +154,41 @@
         <button class="lp" data-ol="lo" onclick="setOwnerLang('lo')">ລາວ</button>
       </div>
       <div id="ordersBox"></div>
+    </div>
+    </div> <!-- /panelOrders -->
+
+    <!-- 老板自传实拍图（硬限5张）& 门店简介面板 -->
+    <div id="panelPhotos" style="display:none;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div style="font-size:14.5px; font-weight:900; color:var(--navy);" id="tPhotoTitle">📷 Real Photos (Max 5)</div>
+          <span class="status-tag st-pending" id="photoCountTag">0 / 5</span>
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:10px;" id="tPhotoHint">Upload up to 5 real photos from your phone. When guests ask for photos, AI sends them automatically.</div>
+
+        <div class="row" style="margin-bottom:8px;">
+          <select id="upTag" style="width:130px;">
+            <option value="room">Room / Bed</option>
+            <option value="van">Vehicle / Van</option>
+            <option value="interior">Interior / View</option>
+            <option value="activity">Tour / Activity</option>
+            <option value="bcel">LaoQR / BCEL</option>
+            <option value="general">General</option>
+          </select>
+          <input type="text" id="upCaption" style="flex:1;" placeholder="Short caption (e.g. River View Room)" />
+        </div>
+        <input type="file" id="upFile" accept="image/*" style="display:none;" onchange="handlePhotoPick(event)" />
+        <button class="btn btn-green" style="width:100%; margin-bottom:12px;" onclick="document.getElementById('upFile').click()" id="btnPickPhoto">➕ Upload Photo from Phone (Max 5)</button>
+
+        <div id="photoGridBox" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:14.5px; font-weight:900; color:var(--navy); margin-bottom:6px;" id="tBioTitle">📝 Business Notes for AI</div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:8px;" id="tBioHint">Write your room/van types, sample rates, check-in hours, or pickup rules. AI will follow this immediately.</div>
+        <textarea id="inCustomBio" rows="4" style="width:100%; border:1.5px solid var(--border); border-radius:10px; padding:9px; font-size:13px; margin-bottom:8px;" placeholder="Example: Dorm $8/nt, Private room $22/nt. Train station pickup $6. Late check-in after 22:00 OK."></textarea>
+        <button class="btn btn-navy" style="width:100%;" onclick="saveCustomBio()" id="btnSaveBio">💾 Save Notes to AI</button>
+      </div>
     </div>
   </div>
 </div>
@@ -299,8 +339,124 @@ let activeTakeover = false;
 let lastChatSig = "";
 let chatPollTimer = null;
 
-document.getElementById("selStore").value = currentStoreId;
+document.getElementById("inStoreId").value = currentStoreId;
 document.getElementById("inPin").value = currentPin;
+
+function switchOwnerTab(tab) {
+  document.getElementById("panelOrders").style.display = tab === "orders" ? "block" : "none";
+  document.getElementById("panelPhotos").style.display = tab === "photos" ? "block" : "none";
+  document.getElementById("tabOrdersBtn").className = tab === "orders" ? "btn btn-navy" : "btn btn-sky";
+  document.getElementById("tabPhotosBtn").className = tab === "photos" ? "btn btn-navy" : "btn btn-sky";
+  if (tab === "photos" && currentStore) renderOwnerPhotos();
+}
+
+function renderOwnerPhotos() {
+  const list = currentStore?.custom_photos || [];
+  document.getElementById("photoCountTag").textContent = `${list.length} / 5`;
+  document.getElementById("tabPhotosBtn").textContent = uiLang === "zh" ? `📷 传图(${list.length}/5) & 简介` : `📷 Photos (${list.length}/5) & Info`;
+  document.getElementById("btnPickPhoto").disabled = list.length >= 5;
+  document.getElementById("btnPickPhoto").textContent = list.length >= 5
+    ? (uiLang === "zh" ? "已达上限 5 张（请先删除旧图再传）" : "Limit 5/5 reached (delete one to replace)")
+    : (uiLang === "zh" ? "➕ 从手机相册上传照片（最多 5 张）" : "➕ Upload Photo from Phone (Max 5)");
+
+  const bioEl = document.getElementById("inCustomBio");
+  if (document.activeElement !== bioEl && currentStore?.kb?.custom_bio !== undefined) {
+    bioEl.value = currentStore.kb.custom_bio || "";
+  }
+
+  const box = document.getElementById("photoGridBox");
+  box.innerHTML = "";
+  if (!list.length) {
+    box.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:18px; color:#64748B; font-size:12.5px;">${uiLang === "zh" ? "还没上传实拍图，点上方按钮传 1–5 张，游客问看照片时 AI 会自动发给他们！" : "No custom photos yet. Upload 1–5 real photos so AI can show them to guests!"}</div>`;
+    return;
+  }
+  list.forEach(p => {
+    const d = document.createElement("div");
+    d.style.cssText = "border:1px solid #DCE4EE; border-radius:10px; overflow:hidden; background:#fff;";
+    d.innerHTML = `<img src="${p.url}" style="width:100%; height:100px; object-fit:cover; display:block;" /><div style="padding:6px; font-size:11px;"><b>[${p.tag}]</b> ${p.caption || ""}<br/><button class="btn btn-warn" style="margin-top:5px; padding:3px 8px; font-size:11px; width:100%;" onclick="deletePhoto('${p.id}')">${uiLang === "zh" ? "删除" : "Delete"}</button></div>`;
+    box.appendChild(d);
+  });
+}
+
+function compressImageToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 880;
+        const scale = img.width > maxW ? (maxW / img.width) : 1;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.72));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handlePhotoPick(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = "";
+  if (!file) return;
+  toast(uiLang === "zh" ? "压缩上传中..." : "Compressing & uploading...");
+  try {
+    const dataUrl = await compressImageToDataUrl(file);
+    const resp = await fetch(`${API_BASE}/api/owner/photos`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Owner-Pin": currentPin },
+      body: JSON.stringify({
+        store_id: currentStoreId,
+        action: "add",
+        tag: document.getElementById("upTag").value,
+        caption: document.getElementById("upCaption").value.trim() || currentStore.name,
+        data_url: dataUrl
+      })
+    });
+    const d = await resp.json();
+    if (!d.ok) { toast(d.error || "Upload failed"); return; }
+    currentStore.custom_photos = d.photos;
+    document.getElementById("upCaption").value = "";
+    renderOwnerPhotos();
+    toast(uiLang === "zh" ? "✅ 照片上传成功，AI 已可自动发给游客！" : "✅ Photo uploaded!");
+  } catch (e) {
+    toast("Upload error");
+  }
+}
+
+async function deletePhoto(photoId) {
+  const resp = await fetch(`${API_BASE}/api/owner/photos`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Owner-Pin": currentPin },
+    body: JSON.stringify({ store_id: currentStoreId, action: "delete", photo_id: photoId })
+  });
+  const d = await resp.json();
+  if (d.ok) {
+    currentStore.custom_photos = d.photos;
+    renderOwnerPhotos();
+    toast("Deleted");
+  }
+}
+
+async function saveCustomBio() {
+  const bio = document.getElementById("inCustomBio").value.trim();
+  const resp = await fetch(`${API_BASE}/api/owner/settings`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Owner-Pin": currentPin },
+    body: JSON.stringify({ store_id: currentStoreId, custom_bio: bio })
+  });
+  const d = await resp.json();
+  if (d.ok) {
+    currentStore = d.store;
+    toast(uiLang === "zh" ? "✅ 简介已保存，AI 已实时学会！" : "✅ Saved! AI updated immediately.");
+  }
+}
 
 function t(key) { return (UI_DICT[uiLang] || UI_DICT.en)[key] || key; }
 
@@ -362,12 +518,13 @@ function setOwnerLang(l) {
 }
 
 async function loginOwner() {
-  currentStoreId = document.getElementById("selStore").value;
+  currentStoreId = document.getElementById("inStoreId").value.trim();
   currentPin = document.getElementById("inPin").value.trim();
   const ok = await fetchOrders();
   if (ok) {
     document.getElementById("loginCard").style.display = "none";
     document.getElementById("mainApp").style.display = "block";
+    renderOwnerPhotos();
     if (refreshTimer) clearInterval(refreshTimer);
     refreshTimer = setInterval(fetchOrders, 3000);
   }

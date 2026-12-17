@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="google" content="notranslate" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>VV-Concierge · 5秒开新体验店总控台（Admin）</title>
+<style>
+  :root { --navy: #0F2942; --green: #16A34A; --orange: #D96B27; --bg: #F3F6FA; --card: #fff; --border: #DCE4EE; --text: #0F172A; --muted: #52606D; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; background: var(--bg); color: var(--text); padding: 14px; }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  .head { background: linear-gradient(135deg, #0F2942, #1D4A73); color: #fff; border-radius: 18px; padding: 16px 18px; margin-bottom: 14px; }
+  .head h1 { font-size: 18px; font-weight: 900; margin-bottom: 4px; }
+  .head p { font-size: 12.5px; opacity: 0.88; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 3px 12px rgba(15,41,66,0.05); }
+  .title { font-size: 15px; font-weight: 900; color: var(--navy); margin-bottom: 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 11.5px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea { width: 100%; border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 10px; font-size: 13px; background: #fff; outline: none; font-family: inherit; }
+  .btn { border: none; border-radius: 10px; padding: 10px 14px; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .btn-navy { background: var(--navy); color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-sky { background: #E0F2FE; color: #0369A1; }
+  .btn-red { background: #FEE2E2; color: #B91C1C; }
+  .res-box { display: none; background: #F0FDF4; border: 1.5px solid #22C55E; border-radius: 14px; padding: 14px; margin-top: 12px; }
+  .res-box.show { display: block; }
+  .link-row { background: #fff; border: 1px solid #BBF7D0; border-radius: 9px; padding: 8px 10px; font-size: 12px; word-break: break-all; margin: 6px 0; }
+  .store-item { border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; background: #FCFDFE; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pill { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #E0F2FE; color: #0369A1; }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #0F172A; color: #fff; font-size: 12px; font-weight: 700; padding: 8px 15px; border-radius: 999px; display: none; z-index: 99; }
+  .toast.show { display: block; }
+</style>
+</head>
+<body class="notranslate" translate="no">
+<div class="wrap">
+  <div class="head">
+    <h1>⚡ 万荣 AI 体验版 · 5 秒开新店总控台</h1>
+    <p>无需写代码、无需做定制大官网 —— 填店名与 WhatsApp，5 秒生成「通用 AI 体验链 + 老板限传 5 图驾驶舱」，零成本裂变转化原价 $69 专属主页！</p>
+  </div>
+
+  <!-- 管理员口令登录 -->
+  <div class="card" id="authCard">
+    <div class="title">🔐 老板管理员登录</div>
+    <div style="display:flex; gap:8px;">
+      <input type="password" id="inSecret" placeholder="输入管理员口令" onkeydown="if(event.key==='Enter') loginAdmin()" />
+      <button class="btn btn-navy" style="white-space:nowrap;" onclick="loginAdmin()">进入总控台</button>
+    </div>
+  </div>
+
+  <!-- 主控台 -->
+  <div id="adminMain" style="display:none;">
+    <div class="card">
+      <div class="title">➕ 5 秒开通一家新体验店</div>
+      <div class="grid">
+        <div>
+          <label>门店名称（英文/地图原名）*</label>
+          <input type="text" id="fName" placeholder="如：Santara Backpackers Hostel" />
+        </div>
+        <div>
+          <label>老板 WhatsApp 电话（带国家码）*</label>
+          <input type="text" id="fWa" placeholder="如：+856 20 92 123 838" />
+        </div>
+        <div>
+          <label>业态类型</label>
+          <select id="fCat">
+            <option value="hostel">青旅 (Hostel)</option>
+            <option value="hotel">酒店 / 客栈 / 度假村 (Hotel)</option>
+            <option value="transport">包车 / 车队接送 (Transport)</option>
+            <option value="rental">越野车 / 摩托租车 (Rental)</option>
+          </select>
+        </div>
+        <div>
+          <label>体验档位 & 试用天数</label>
+          <div style="display:flex; gap:6px;">
+            <select id="fTier" style="flex:1;">
+              <option value="pro">尊享 VIP（含GPS+5图）</option>
+              <option value="standard">进阶 AI（含5图）</option>
+            </select>
+            <input type="number" id="fDays" value="7" min="1" max="90" style="width:78px;" title="试用天数" />
+          </div>
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label>可选初始简介（也可以留空让老板自己在手机里填）</label>
+        <textarea id="fBio" rows="2" placeholder="如：Located near Nam Song River. Dorm beds & private rooms. Airport/railway pickup available."></textarea>
+      </div>
+      <button class="btn btn-green" style="width:100%;" onclick="createStore()">⚡ 立即开通并生成两条专属链接</button>
+
+      <!-- 刚开通结果 -->
+      <div class="res-box" id="resBox">
+        <div style="font-size:14px; font-weight:900; color:#14532D; margin-bottom:6px;">🎉 新体验店已上线（立即可用，支持老板手机自传最多 5 张图）！</div>
+        <div class="link-row"><b>1. 游客通用 AI 体验链：</b><br /><span id="outTrialUrl"></span></div>
+        <div class="link-row"><b>2. 老板手机驾驶舱（英文版）：</b><br /><span id="outOwnerUrl"></span><br /><b>6 位登录 PIN：</b> <span id="outPin" style="color:#B91C1C; font-weight:900;"></span></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+          <button class="btn btn-green" onclick="copyInviteText()">📋 一键复制发老板的英文邀请稿</button>
+          <button class="btn btn-sky" onclick="window.open(lastTrialUrl, '_blank')">🔍 打开体验页验收</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div class="title" style="margin:0;">📋 已开通门店清单</div>
+        <button class="btn btn-sky" style="padding:5px 10px; font-size:12px;" onclick="loadStores()">🔄 刷新</button>
+      </div>
+      <div id="storesList"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const API_BASE = (params.get("api") || "https://vv-concierge-ai.vv-concierge-engine.workers.dev").replace(/\/$/, "");
+const FRONTEND_BASE = window.location.origin + window.location.pathname.replace(/\/admin\.html$/, "");
+
+let adminSecret = "";
+let lastTrialUrl = "";
+let lastOwnerUrl = "";
+let lastStore = null;
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+async function loginAdmin() {
+  adminSecret = document.getElementById("inSecret").value.trim();
+  if (!adminSecret) return;
+  const ok = await loadStores();
+  if (ok) {
+    document.getElementById("authCard").style.display = "none";
+    document.getElementById("adminMain").style.display = "block";
+  } else {
+    toast("口令错误");
+  }
+}
+
+async function loadStores() {
+  try {
+    const r = await fetch(`${API_BASE}/api/admin/stores`, { headers: { "X-Admin-Secret": adminSecret } });
+    if (!r.ok) return false;
+    const d = await r.json();
+    const box = document.getElementById("storesList");
+    box.innerHTML = "";
+    (d.stores || []).forEach(s => {
+      const tUrl = `${FRONTEND_BASE}/trial.html?store=${encodeURIComponent(s.id)}`;
+      const oUrl = `${FRONTEND_BASE}/owner.html?store=${encodeURIComponent(s.id)}&ui=en`;
+      const div = document.createElement("div");
+      div.className = "store-item";
+      div.innerHTML = `
+        <div style="flex:1; min-width:220px;">
+          <div style="font-weight:900; font-size:14px;">${s.name} <span class="pill">${s.effectiveTier.toUpperCase()}</span> <span class="pill" style="background:#FEF3C7;color:#92400E;">📷 ${s.photo_count}/5</span></div>
+          <div style="font-size:11.5px; color:#52606D; margin-top:3px;">ID: ${s.id} · PIN: <b>${s.owner_pin}</b> · 到期: ${s.trial_expires_at || "-"}</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <a class="btn btn-sky" style="padding:6px 10px; font-size:11.5px; text-decoration:none;" href="${tUrl}" target="_blank">体验页</a>
+          <a class="btn btn-navy" style="padding:6px 10px; font-size:11.5px; text-decoration:none;" href="${oUrl}" target="_blank">老板端</a>
+          ${s.is_dynamic ? `<button class="btn btn-red" style="padding:6px 10px; font-size:11.5px;" onclick="delStore('${s.id}')">删除</button>` : ""}
+        </div>
+      `;
+      box.appendChild(div);
+    });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function createStore() {
+  const name = document.getElementById("fName").value.trim();
+  const whatsapp = document.getElementById("fWa").value.trim();
+  if (!name || !whatsapp) { toast("请填写店名和 WhatsApp 号"); return; }
+
+  const resp = await fetch(`${API_BASE}/api/admin/create-store`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Admin-Secret": adminSecret },
+    body: JSON.stringify({
+      name,
+      whatsapp,
+      category: document.getElementById("fCat").value,
+      tier: document.getElementById("fTier").value,
+      trial_days: Number(document.getElementById("fDays").value || 7),
+      custom_bio: document.getElementById("fBio").value.trim()
+    })
+  });
+  const d = await resp.json();
+  if (!d.ok) { toast(d.error || "创建失败"); return; }
+
+  lastStore = d.store;
+  lastTrialUrl = `${FRONTEND_BASE}/trial.html?store=${encodeURIComponent(d.store.id)}`;
+  lastOwnerUrl = `${FRONTEND_BASE}/owner.html?store=${encodeURIComponent(d.store.id)}&ui=en`;
+
+  document.getElementById("outTrialUrl").textContent = lastTrialUrl;
+  document.getElementById("outOwnerUrl").textContent = lastOwnerUrl;
+  document.getElementById("outPin").textContent = d.store.owner_pin;
+  document.getElementById("resBox").classList.add("show");
+  toast("🎉 体验店已上线！");
+  loadStores();
+}
+
+function copyInviteText() {
+  if (!lastStore) return;
+  const txt = `Hi ${lastStore.name} team!
+
+I set up a free trial 5-language 24h AI helper connected to your WhatsApp so you can test how it answers Chinese, Korean, Thai & English guests:
+
+1) Guest trial chat link:
+${lastTrialUrl}
+
+2) Your owner mobile panel (PIN: ${lastStore.owner_pin}):
+${lastOwnerUrl}
+Inside your panel, you can upload up to 5 real photos from your phone and add a short note about your rooms/rates — the AI will immediately show your photos and reply to guests for you.
+
+Zero risk to try: if you don't continue after the trial, everything simply goes back to normal. If you like it later, you can either keep the AI plan or get your own permanent 5-language website ($69 one-time, $0/month forever). Let me know how it feels!`;
+  navigator.clipboard.writeText(txt).then(() => toast("✅ 已复制英文邀请稿！")).catch(() => toast("请手动复制"));
+}
+
+async function delStore(id) {
+  if (!confirm(`确定删除体验店 ${id} 吗？`)) return;
+  await fetch(`${API_BASE}/api/admin/delete-store`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Admin-Secret": adminSecret },
+    body: JSON.stringify({ store_id: id })
+  });
+  toast("已删除");
+  loadStores();
+}
+</script>
+</body>
+</html>
