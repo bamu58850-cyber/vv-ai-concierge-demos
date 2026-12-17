@@ -89,6 +89,21 @@
         display: inline-block; margin-top: 8px; background: #16a34a; color: #fff !important;
         text-decoration: none; font-weight: 800; font-size: 12.5px; padding: 7px 13px; border-radius: 999px;
       }
+      .vv-photo-grid {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px;
+      }
+      .vv-photo-card {
+        border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; background: #f8fafc; cursor: zoom-in;
+      }
+      .vv-photo-card img { width: 100%; height: 92px; object-fit: cover; display: block; }
+      .vv-photo-cap { font-size: 10px; color: #475569; padding: 3px 5px; line-height: 1.25; }
+      .vv-lightbox {
+        position: fixed; inset: 0; background: rgba(10,18,28,0.85); z-index: 10050;
+        display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
+      }
+      .vv-lightbox.open { display: flex; }
+      .vv-lightbox img { max-width: 94vw; max-height: 78vh; border-radius: 12px; box-shadow: 0 12px 36px rgba(0,0,0,0.4); }
+      .vv-lightbox-cap { color: #f8fafc; font-size: 13px; font-weight: 700; margin-top: 10px; text-align: center; }
       .vv-typing { align-self: flex-start; font-size: 12px; color: #64748b; padding: 4px 8px; }
       .vv-pro-tools {
         background: #f1f5f9; border-top: 1px solid #e2e8f0; padding: 7px 10px;
@@ -164,7 +179,23 @@
         }
       } else {
         div.className = "vv-msg vv-msg-ai";
-        div.textContent = m.text;
+        const txtDiv = document.createElement("div");
+        txtDiv.textContent = m.text;
+        div.appendChild(txtDiv);
+        if (Array.isArray(m.photos) && m.photos.length) {
+          const grid = document.createElement("div");
+          grid.className = "vv-photo-grid";
+          if (m.photos.length === 1) grid.style.gridTemplateColumns = "1fr";
+          m.photos.forEach(p => {
+            const card = document.createElement("div");
+            card.className = "vv-photo-card";
+            card.innerHTML = `<img src="${p.url}" alt="${p.caption || ""}" loading="lazy" /><div class="vv-photo-cap"></div>`;
+            card.querySelector(".vv-photo-cap").textContent = p.caption || "";
+            card.onclick = () => window.vvOpenLightbox && window.vvOpenLightbox(p.url, p.caption || "");
+            grid.appendChild(card);
+          });
+          div.appendChild(grid);
+        }
       }
       box.appendChild(div);
     });
@@ -273,6 +304,20 @@
 
     document.body.appendChild(fab);
     document.body.appendChild(panel);
+
+    const lb = document.createElement("div");
+    lb.className = "vv-lightbox notranslate";
+    lb.setAttribute("translate", "no");
+    lb.id = "vv-lightbox";
+    lb.innerHTML = `<img id="vv-lb-img" src="" alt="" /><div class="vv-lightbox-cap" id="vv-lb-cap"></div>`;
+    lb.onclick = () => lb.classList.remove("open");
+    document.body.appendChild(lb);
+
+    window.vvOpenLightbox = function (url, cap) {
+      document.getElementById("vv-lb-img").src = url;
+      document.getElementById("vv-lb-cap").textContent = cap;
+      lb.classList.add("open");
+    };
 
     fab.onclick = () => panel.classList.toggle("open");
     document.getElementById("vv-close").onclick = () => panel.classList.remove("open");
