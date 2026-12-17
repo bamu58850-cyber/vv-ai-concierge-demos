@@ -26,6 +26,15 @@
     background: #16A34A; color: #fff; text-decoration: none; font-size: 12px; font-weight: 800;
     padding: 8px 12px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
   }
+  .lang-bar {
+    background: #0F2942; padding: 6px 12px; display: flex; gap: 6px; overflow-x: auto; flex-shrink: 0;
+    border-top: 1px solid rgba(255,255,255,0.12);
+  }
+  .lbtn {
+    border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.08); color: #E2E8F0;
+    border-radius: 999px; padding: 4px 11px; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .lbtn.active { background: #fff; color: #0F2942; border-color: #fff; }
   .quick {
     background: #fff; border-bottom: 1px solid #E2E8F0; padding: 8px 12px;
     display: flex; gap: 6px; overflow-x: auto; flex-shrink: 0;
@@ -83,11 +92,19 @@
     <a class="wa-top" id="waLink" href="#" target="_blank">💬 WhatsApp</a>
   </header>
 
+  <div class="lang-bar" id="langBar">
+    <button class="lbtn active" data-lang="en" onclick="setUiLang('en')">EN</button>
+    <button class="lbtn" data-lang="zh" onclick="setUiLang('zh')">中文</button>
+    <button class="lbtn" data-lang="ko" onclick="setUiLang('ko')">한국어</button>
+    <button class="lbtn" data-lang="th" onclick="setUiLang('th')">ไทย</button>
+    <button class="lbtn" data-lang="lo" onclick="setUiLang('lo')">ລາວ</button>
+  </div>
+
   <div class="quick" id="quickBar"></div>
   <div class="msgs" id="msgBox"></div>
 
   <div class="tools" id="proTools">
-    <button class="gps-btn" onclick="sendGps()">📍 Send GPS Pin / 发送定位</button>
+    <button class="gps-btn" id="gpsBtn" onclick="sendGps()">📍 Send GPS Pin</button>
     <span style="font-size:11px; color:#64748B;" id="photoBadge"></span>
   </div>
 
@@ -123,6 +140,216 @@ let capabilities = {};
 let humanTakeover = false;
 let lastSig = "";
 let sending = false;
+let currentMessages = [];
+let uiLang = ["en", "zh", "ko", "th", "lo"].includes(params.get("lang")) ? params.get("lang") : "en";
+
+const I18N = {
+  en: {
+    online: "🟢 24h AI Online · Auto 5 Languages",
+    busy: "🔴 Busy Today · Leave a message",
+    live: "👤 Owner Online (Live Translation)",
+    welcome: n => `Welcome to ${n}!\nAsk anything 24/7 in English, 中文, 한국어, ไทย, or ລາວ — check availability, ask for real photos, or message the owner directly.`,
+    ended: n => `This trial period has ended. Tap the green WhatsApp button above to contact ${n} directly!`,
+    placeholder: "Type in EN / 中文 / 한국어 / ไทย / ລາວ...",
+    send: "Send",
+    gps: "📍 Send GPS Pin",
+    photosReady: c => `📷 ${c} real photos ready`,
+    typingAi: "AI is replying...",
+    typingOwner: "Sending to owner...",
+    foot: "AI Trial Helper · Want your own permanent 5-language website ($69 one-time, $0/mo forever)? Ask anytime.",
+    waInline: "💬 Open WhatsApp",
+    prompts: {
+      transport: [
+        { label: "🚐 Vehicle photos?", text: "Do you have real photos of your vehicles?" },
+        { label: "✈️ Vientiane airport transfer", text: "How much for Vang Vieng to Vientiane Airport for 6 people with luggage?" },
+        { label: "🎈 Day tours & activities", text: "What activities can you arrange in Vang Vieng?" }
+      ],
+      rental: [
+        { label: "🏍️ Vehicle photos?", text: "Do you have real photos of your motorbikes or buggies?" },
+        { label: "💵 Rental price today", text: "How much to rent for 1 day today?" },
+        { label: "👤 Talk to owner", text: "I want to talk to the owner directly." }
+      ],
+      stay: [
+        { label: "📷 Room photos?", text: "Do you have real photos of your rooms?" },
+        { label: "🛏️ Tonight's availability & price", text: "Do you have rooms or beds available tonight? How much?" },
+        { label: "🚆 Railway station pickup", text: "Can you help arrange pickup from Vang Vieng Railway Station?" }
+      ]
+    }
+  },
+  zh: {
+    online: "🟢 24小时 AI 在线 · 5语自动回复",
+    busy: "🔴 今日较忙 · 可留言或转 WhatsApp",
+    live: "👤 老板人工在线（实时双语翻译）",
+    welcome: n => `您好，欢迎咨询 ${n}！\n支持中文、英文、韩文、泰文、老挝文 24 小时随时提问——查余位/报价、看实拍图、或直接转老板沟通都可以。`,
+    ended: n => `本次免费体验已结束，请直接点击上方绿色 WhatsApp 按钮联系 ${n}！`,
+    placeholder: "请输入问题（支持中/英/韩/泰/老）...",
+    send: "发送",
+    gps: "📍 发送我的GPS定位",
+    photosReady: c => `📷 已有 ${c} 张门店实拍图`,
+    typingAi: "AI 正在回复...",
+    typingOwner: "正在发送给老板...",
+    foot: "AI 免费体验页 · 想升级专属 5 语永久主页（$69 一次性买断，永远 $0 月租）可随时咨询。",
+    waInline: "💬 打开 WhatsApp 联系",
+    prompts: {
+      transport: [
+        { label: "🚐 有车辆实拍图吗？", text: "有车辆实拍照片吗？" },
+        { label: "✈️ 万荣去万象机场报价", text: "6个人带大行李从万荣去万象机场包车多少钱？" },
+        { label: "🎈 游玩项目推荐", text: "万荣有哪些游玩项目可以一起安排？" }
+      ],
+      rental: [
+        { label: "🏍️ 有车子实拍图吗？", text: "有摩托车或越野车实拍照片吗？" },
+        { label: "💵 今天租车多少钱？", text: "今天租一天车多少钱？需要押金吗？" },
+        { label: "👤 联系老板", text: "我想直接找老板沟通。" }
+      ],
+      stay: [
+        { label: "📷 有房间实拍图吗？", text: "有房间和环境的实拍照片吗？" },
+        { label: "🛏️ 今晚有空房吗？多少钱？", text: "请问今晚还有空房或床位吗？大概多少钱？" },
+        { label: "🚆 万荣高铁站接站", text: "可以帮忙安排万荣高铁站接站吗？" }
+      ]
+    }
+  },
+  ko: {
+    online: "🟢 24시간 AI 상담 · 5개국어 자동응답",
+    busy: "🔴 오늘 예약 마감 · 메시지 남기기",
+    live: "👤 사장님 실시간 상담 (자동번역)",
+    welcome: n => `${n}에 오신 것을 환영합니다!\n한국어, 영어, 중국어, 태국어, 라오스어로 24시간 언제든 문의하세요 — 사진 요청, 예약 가능 여부 확인, 사장님 직접 연결 모두 가능합니다.`,
+    ended: n => `무료 체험 기간이 종료되었습니다. 위 초록색 WhatsApp 버튼을 눌러 ${n}에 직접 문의해 주세요!`,
+    placeholder: "한국어 / EN / 中文 / ไทย / ລາວ 입력...",
+    send: "전송",
+    gps: "📍 내 GPS 위치 보내기",
+    photosReady: c => `📷 실제 사진 ${c}장 준비됨`,
+    typingAi: "AI가 답변 중...",
+    typingOwner: "사장님께 전달 중...",
+    foot: "AI 무료 체험 · 전용 5개국어 웹사이트($69 1회 구매, 월회비 $0)는 언제든 문의하세요.",
+    waInline: "💬 WhatsApp 열기",
+    prompts: {
+      transport: [
+        { label: "🚐 차량 사진 있나요?", text: "실제 차량 사진 볼 수 있나요?" },
+        { label: "✈️ 비엔티안 공항 이동", text: "방비엥에서 비엔티안 공항까지 6명+캐리어 요금이 얼마인가요?" },
+        { label: "🎈 방비엥 액티비티", text: "방비엥에서 어떤 액티비티 예약할 수 있나요?" }
+      ],
+      rental: [
+        { label: "🏍️ 차량 사진 있나요?", text: "오토바이/버기카 실제 사진 볼 수 있나요?" },
+        { label: "💵 오늘 대여 요금", text: "오늘 하루 대여 요금이 얼마인가요?" },
+        { label: "👤 사장님과 대화", text: "사장님과 직접 이야기하고 싶어요." }
+      ],
+      stay: [
+        { label: "📷 객실 사진 있나요?", text: "실제 객실 사진 볼 수 있나요?" },
+        { label: "🛏️ 오늘 빈방/가격", text: "오늘 밤 빈 방이나 도미토리 있나요? 가격이 얼마인가요?" },
+        { label: "🚆 기차역 픽업", text: "방비엥 기차역 픽업 도와주실 수 있나요?" }
+      ]
+    }
+  },
+  th: {
+    online: "🟢 AI 24 ชม. · ตอบอัตโนมัติ 5 ภาษา",
+    busy: "🔴 วันนี้คิวเต็ม · ฝากข้อความได้",
+    live: "👤 เจ้าของร้านออนไลน์ (แปลสด)",
+    welcome: n => `ยินดีต้อนรับสู่ ${n}!\nสอบถามได้ตลอด 24 ชม. ทั้งไทย อังกฤษ จีน เกาหลี ลาว — ขอดูรูปจริง เช็กห้องว่าง/ราคา หรือคุยกับเจ้าของร้านโดยตรงได้เลยค่ะ`,
+    ended: n => `หมดช่วงทดลองใช้แล้ว กรุณากดปุ่ม WhatsApp สีเขียวด้านบนเพื่อติดต่อ ${n} โดยตรงค่ะ`,
+    placeholder: "พิมพ์ข้อความ (ไทย / EN / 中文 / 한국어 / ລາວ)...",
+    send: "ส่ง",
+    gps: "📍 ส่งพิกัด GPS",
+    photosReady: c => `📷 พร้อมรูปจริง ${c} รูป`,
+    typingAi: "AI กำลังตอบ...",
+    typingOwner: "กำลังส่งให้เจ้าของร้าน...",
+    foot: "หน้าทดลอง AI · สนใจทำเว็บ 5 ภาษาถาวร ($69 จ่ายครั้งเดียว ไม่มีรายเดือน) สอบถามได้ตลอด",
+    waInline: "💬 เปิด WhatsApp",
+    prompts: {
+      transport: [
+        { label: "🚐 ขอดูรูปรถจริง", text: "มีรูปรถจริงให้ดูไหมคะ?" },
+        { label: "✈️ เหมารถไปสนามบินเวียงจันทน์", text: "เหมารถจากวังเวียงไปสนามบินเวียงจันทน์ 6 คน+กระเป๋า ราคาเท่าไหร่คะ?" },
+        { label: "🎈 กิจกรรมในวังเวียง", text: "มีกิจกรรมเที่ยววังเวียงอะไรแนะนำบ้างคะ?" }
+      ],
+      rental: [
+        { label: "🏍️ ขอดูรูปรถจริง", text: "มีรูปรถมอเตอร์ไซค์หรือบักกี้จริงให้ดูไหมคะ?" },
+        { label: "💵 ราคาเช่าวันนี้", text: "เช่า 1 วันวันนี้ราคาเท่าไหร่คะ?" },
+        { label: "👤 คุยกับเจ้าของร้าน", text: "อยากคุยกับเจ้าของร้านโดยตรงค่ะ" }
+      ],
+      stay: [
+        { label: "📷 ขอดูรูปห้องจริง", text: "มีรูปห้องพักจริงให้ดูไหมคะ?" },
+        { label: "🛏️ คืนนี้มีห้องว่างไหม", text: "คืนนี้มีห้องว่างไหมคะ ราคาเท่าไหร่?" },
+        { label: "🚆 รถรับสถานีรถไฟวังเวียง", text: "มีบริการรถรับจากสถานีรถไฟวังเวียงไหมคะ?" }
+      ]
+    }
+  },
+  lo: {
+    online: "🟢 AI 24 ຊົ່ວໂມງ · ຕອບອັດຕະໂນມັດ 5 ພາສາ",
+    busy: "🔴 ມື້ນີ້ເຕັມແລ້ວ · ຝາກຂໍ້ຄວາມໄດ້",
+    live: "👤 ເຈົ້າຂອງຮ້ານອອນໄລນ໌ (ແປສົດ)",
+    welcome: n => `ຍິນດີຕ້ອນຮັບສູ່ ${n}!\nສອບຖາມໄດ້ 24 ຊົ່ວໂມງ ເປັນພາສາລາວ, ອັງກິດ, ຈີນ, ເກົາຫຼີ ຫຼື ໄທ — ຂໍເບິ່ງຮູບຈິງ, ກວດລາຄາ ຫຼື ລົມກັບເຈົ້າຂອງຮ້ານໂດຍກົງ.`,
+    ended: n => `ໝົດໄລຍະທົດລອງແລ້ວ ກະລຸນາກົດປຸ່ມ WhatsApp ສີຂຽວດ້ານເທິງເພື່ອຕິດຕໍ່ ${n} ໂດຍກົງ.`,
+    placeholder: "ພິມຂໍ້ຄວາມ (ລາວ / EN / 中文 / 한국어 / ไทย)...",
+    send: "ສົ່ງ",
+    gps: "📍 ສົ່ງພິກັດ GPS",
+    photosReady: c => `📷 ມີຮູບຈິງພ້ອມສົ່ງ ${c} ຮູບ`,
+    typingAi: "AI ກຳລັງຕອບ...",
+    typingOwner: "ກຳລັງສົ່ງຫາເຈົ້າຂອງຮ້ານ...",
+    foot: "ໜ້າທົດລອງ AI · ຕ້ອງການເວັບໄຊ 5 ພາສາຖາວອນ ($69 ຈ່າຍຄັ້ງດຽວ ບໍ່ມີຄ່າລາຍເດືອນ) ສອບຖາມໄດ້.",
+    waInline: "💬 ເປີດ WhatsApp",
+    prompts: {
+      transport: [
+        { label: "🚐 ຂໍເບິ່ງຮູບລົດຈິງ", text: "ມີຮູບລົດຈິງໃຫ້ເບິ່ງບໍ່?" },
+        { label: "✈️ ໄປສະໜາມບິນວຽງຈັນ", text: "ເໝົາລົດຈາກວັງວຽງໄປສະໜາມບິນວຽງຈັນ 6 ຄົນ ລາຄາເທົ່າໃດ?" },
+        { label: "🎈 ກິດຈະກຳທ່ອງທ່ຽວ", text: "ມີກິດຈະກຳທ່ຽວວັງວຽງຫຍັງແດ່?" }
+      ],
+      rental: [
+        { label: "🏍️ ຂໍເບິ່ງຮູບລົດຈິງ", text: "ມີຮູບລົດຈັກ ຫຼື ລົດບັກກີ້ໃຫ້ເບິ່ງບໍ່?" },
+        { label: "💵 ລາຄາເຊົ່າມື້ນີ້", text: "ເຊົ່າ 1 ມື້ລາຄາເທົ່າໃດ?" },
+        { label: "👤 ລົມກັບເຈົ້າຂອງຮ້ານ", text: "ຢາກລົມກັບເຈົ້າຂອງຮ້ານໂດຍກົງ." }
+      ],
+      stay: [
+        { label: "📷 ຂໍເບິ່ງຮູບຫ້ອງຈິງ", text: "ມີຮູບຫ້ອງພັກຈິງໃຫ້ເບິ່ງບໍ່?" },
+        { label: "🛏️ ຄືນນີ້ມີຫ້ອງວ່າງບໍ່?", text: "ຄືນນີ້ມີຫ້ອງວ່າງບໍ່? ລາຄາເທົ່າໃດ?" },
+        { label: "🚆 ລົດຮັບສະຖານີລົດໄຟ", text: "ມີບໍລິການລົດຮັບຈາກສະຖານີລົດໄຟວັງວຽງບໍ່?" }
+      ]
+    }
+  }
+};
+
+function getPromptGroup() {
+  const cat = (storeData?.category || "").toLowerCase();
+  if (cat.includes("transport") || cat.includes("van")) return "transport";
+  if (cat.includes("rental") || cat.includes("buggy") || cat.includes("motorbike")) return "rental";
+  return "stay";
+}
+
+function renderQuickBar() {
+  const qb = document.getElementById("quickBar");
+  qb.innerHTML = "";
+  const list = I18N[uiLang].prompts[getPromptGroup()];
+  list.forEach(q => {
+    const b = document.createElement("button");
+    b.className = "qbtn";
+    b.textContent = q.label;
+    b.onclick = () => sendMsg(q.text);
+    qb.appendChild(b);
+  });
+}
+
+function applyUiLang() {
+  const t = I18N[uiLang] || I18N.en;
+  document.querySelectorAll(".lbtn").forEach(b => b.classList.toggle("active", b.dataset.lang === uiLang));
+  document.getElementById("inp").placeholder = t.placeholder;
+  document.getElementById("sendBtn").textContent = t.send;
+  document.getElementById("gpsBtn").textContent = t.gps;
+  document.getElementById("footHint").textContent = t.foot;
+  if (storeData) {
+    updateLiveState(humanTakeover);
+    const totalPhotos = (storeData.custom_photos?.length || 0) || (storeData.kb?.photos?.length || 0);
+    document.getElementById("photoBadge").textContent = totalPhotos > 0 ? t.photosReady(totalPhotos) : "";
+    renderQuickBar();
+    if (!currentMessages.length) {
+      lastSig = "";
+      renderMsgs([]);
+    }
+  }
+}
+
+function setUiLang(lang) {
+  if (!I18N[lang]) return;
+  uiLang = lang;
+  applyUiLang();
+}
 
 function openLb(url, cap) {
   document.getElementById("lbImg").src = url;
@@ -132,19 +359,20 @@ function openLb(url, cap) {
 
 function updateLiveState(flag) {
   humanTakeover = Boolean(flag);
+  const t = I18N[uiLang] || I18N.en;
   document.getElementById("livePill").classList.toggle("show", humanTakeover);
   if (humanTakeover) {
-    document.getElementById("statusTxt").textContent = "👤 Owner Online (Live Translation)";
+    document.getElementById("statusTxt").textContent = t.live;
   } else if (storeData) {
-    document.getElementById("statusTxt").textContent = storeData.is_available
-      ? "🟢 24h AI · EN / 中文 / 한국어 / ไทย / ລາວ"
-      : "🔴 Busy Today · Leave a message";
+    document.getElementById("statusTxt").textContent = storeData.is_available ? t.online : t.busy;
   }
 }
 
 function renderMsgs(list) {
+  currentMessages = list || [];
+  const t = I18N[uiLang] || I18N.en;
   const box = document.getElementById("msgBox");
-  const sig = list.length ? `${list.length}:${list[list.length - 1].id || ""}` : "empty";
+  const sig = list.length ? `${list.length}:${list[list.length - 1].id || ""}` : `empty:${uiLang}`;
   if (sig === lastSig) return;
   lastSig = sig;
 
@@ -152,7 +380,7 @@ function renderMsgs(list) {
   if (!list.length) {
     const w = document.createElement("div");
     w.className = "msg msg-ai";
-    w.textContent = `Welcome to ${storeData.name}!\nAsk anything 24/7 in English, 中文, 한국어, ไทย, or ລາວ — check availability, ask for photos, or message the owner directly.`;
+    w.textContent = t.welcome(storeData.name);
     box.appendChild(w);
     return;
   }
@@ -174,14 +402,14 @@ function renderMsgs(list) {
         a.className = "wa-inline";
         a.href = m.whatsapp_url;
         a.target = "_blank";
-        a.textContent = "💬 Open WhatsApp";
+        a.textContent = t.waInline;
         d.appendChild(a);
       }
     } else {
       d.className = "msg msg-ai";
-      const t = document.createElement("div");
-      t.textContent = m.text;
-      d.appendChild(t);
+      const txt = document.createElement("div");
+      txt.textContent = m.text;
+      d.appendChild(txt);
       if (Array.isArray(m.photos) && m.photos.length) {
         const g = document.createElement("div");
         g.className = "pgrid";
@@ -222,7 +450,8 @@ async function sendMsg(text, gpsPin = null) {
   const typ = document.createElement("div");
   typ.className = "typing";
   typ.id = "typEl";
-  typ.textContent = humanTakeover ? "Sending to owner..." : "AI is replying...";
+  const t = I18N[uiLang] || I18N.en;
+  typ.textContent = humanTakeover ? t.typingOwner : t.typingAi;
   box.appendChild(typ);
   box.scrollTop = box.scrollHeight;
 
@@ -289,27 +518,20 @@ async function init() {
     updateLiveState(false);
 
     if (!capabilities.ai_chat) {
-      document.getElementById("msgBox").innerHTML = `<div class="msg msg-ai">This trial period has ended. Tap the green WhatsApp button above to contact ${storeData.name} directly!</div>`;
+      const t = I18N[uiLang] || I18N.en;
+      document.getElementById("msgBox").innerHTML = `<div class="msg msg-ai">${t.ended(storeData.name)}</div>`;
       document.getElementById("inp").disabled = true;
       document.getElementById("sendBtn").disabled = true;
+      applyUiLang();
       return;
     }
 
     const totalPhotos = (storeData.custom_photos?.length || 0) || (storeData.kb?.photos?.length || 0);
     if (capabilities.guest_gps_pin || totalPhotos > 0) {
       document.getElementById("proTools").classList.add("show");
-      document.getElementById("photoBadge").textContent = totalPhotos > 0 ? `📷 ${totalPhotos} real photos ready` : "";
     }
 
-    const qb = document.getElementById("quickBar");
-    (storeData.quick_prompts || []).forEach(q => {
-      const b = document.createElement("button");
-      b.className = "qbtn";
-      b.textContent = q.label;
-      b.onclick = () => sendMsg(q.text);
-      qb.appendChild(b);
-    });
-
+    applyUiLang();
     renderMsgs([]);
     pollNow();
     setInterval(pollNow, 2200);

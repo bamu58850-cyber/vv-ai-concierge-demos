@@ -92,10 +92,16 @@
       <div class="res-box" id="resBox">
         <div style="font-size:14px; font-weight:900; color:#14532D; margin-bottom:6px;">🎉 新体验店已上线（立即可用，支持老板手机自传最多 5 张图）！</div>
         <div class="link-row"><b>1. 游客通用 AI 体验链：</b><br /><span id="outTrialUrl"></span></div>
-        <div class="link-row"><b>2. 老板手机驾驶舱（英文版）：</b><br /><span id="outOwnerUrl"></span><br /><b>6 位登录 PIN：</b> <span id="outPin" style="color:#B91C1C; font-weight:900;"></span></div>
+        <div class="link-row"><b>2. 老板手机驾驶舱（英文/老挝文可切）：</b><br /><span id="outOwnerUrl"></span><br /><b>6 位登录 PIN：</b> <span id="outPin" style="color:#B91C1C; font-weight:900;"></span></div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
-          <button class="btn btn-green" onclick="copyInviteText()">📋 一键复制发老板的英文邀请稿</button>
-          <button class="btn btn-sky" onclick="window.open(lastTrialUrl, '_blank')">🔍 打开体验页验收</button>
+          <button class="btn btn-green" onclick="copyInviteText('en')">📋 复制英文邀请稿</button>
+          <button class="btn btn-navy" onclick="copyInviteText('lo')">📋 复制老挝文邀请稿</button>
+        </div>
+        <div style="margin-top:8px;">
+          <button class="btn btn-sky" style="width:100%;" onclick="window.open(lastTrialUrl, '_blank')">🔍 打开体验页验收（已自带 5 语切换）</button>
+        </div>
+        <div style="font-size:11.5px; color:#52606D; margin-top:8px; line-height:1.5;">
+          💡 <b>邀请稿大白话意思</b>：告诉老板已帮他免费挂好 24h 5语 AI 体验助手（连他自己 WhatsApp），进驾驶舱可自己传最多 5 张图写简介；到期不续直接恢复原样零风险，以后想做自己专属 5 语永久主页原价 $69 一次性买断（永远 $0 月租）。
         </div>
       </div>
     </div>
@@ -120,6 +126,7 @@ let adminSecret = "";
 let lastTrialUrl = "";
 let lastOwnerUrl = "";
 let lastStore = null;
+let storesById = {};
 
 function toast(msg) {
   const el = document.getElementById("toast");
@@ -147,7 +154,9 @@ async function loadStores() {
     const d = await r.json();
     const box = document.getElementById("storesList");
     box.innerHTML = "";
+    storesById = {};
     (d.stores || []).forEach(s => {
+      storesById[s.id] = s;
       const tUrl = `${FRONTEND_BASE}/trial.html?store=${encodeURIComponent(s.id)}`;
       const oUrl = `${FRONTEND_BASE}/owner.html?store=${encodeURIComponent(s.id)}&ui=en`;
       const div = document.createElement("div");
@@ -160,6 +169,8 @@ async function loadStores() {
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <a class="btn btn-sky" style="padding:6px 10px; font-size:11.5px; text-decoration:none;" href="${tUrl}" target="_blank">体验页</a>
           <a class="btn btn-navy" style="padding:6px 10px; font-size:11.5px; text-decoration:none;" href="${oUrl}" target="_blank">老板端</a>
+          <button class="btn btn-green" style="padding:6px 10px; font-size:11.5px;" onclick="copyStoreInviteById('${s.id}', 'en')">邀约EN</button>
+          <button class="btn btn-green" style="padding:6px 10px; font-size:11.5px; background:#0F766E;" onclick="copyStoreInviteById('${s.id}', 'lo')">邀约ລາວ</button>
           ${s.is_dynamic ? `<button class="btn btn-red" style="padding:6px 10px; font-size:11.5px;" onclick="delStore('${s.id}')">删除</button>` : ""}
         </div>
       `;
@@ -203,21 +214,52 @@ async function createStore() {
   loadStores();
 }
 
-function copyInviteText() {
-  if (!lastStore) return;
-  const txt = `Hi ${lastStore.name} team!
+function buildInviteMessage(store, lang) {
+  const tUrl = `${FRONTEND_BASE}/trial.html?store=${encodeURIComponent(store.id)}${lang === "lo" ? "&lang=lo" : ""}`;
+  const oUrl = `${FRONTEND_BASE}/owner.html?store=${encodeURIComponent(store.id)}&ui=${lang === "lo" ? "lo" : "en"}`;
+  if (lang === "lo") {
+    return `ສະບາຍດີທີມງານ ${store.name}!
+
+ຂ້ອຍໄດ້ຕັ້ງລະບົບຜູ້ຊ່ວຍ AI 5 ພາສາ 24 ຊົ່ວໂມງ ແບບທົດລອງຟຣີ ເຊື່ອມຕໍ່ກັບ WhatsApp ຂອງທ່ານ ເພື່ອໃຫ້ທ່ານລອງເບິ່ງວິທີຕອບແຂກຈີນ, ເກົາຫຼີ, ໄທ ແລະ ອັງກິດ:
+
+1) ລິ້ງທົດລອງສຳລັບແຂກ:
+${tUrl}
+
+2) ໜ້າຈັດການສຳລັບເຈົ້າຂອງຮ້ານ (ລະຫັດ PIN: ${store.owner_pin}):
+${oUrl}
+ໃນໜ້ານີ້ ທ່ານສາມາດອັບໂຫຼດຮູບຈິງຈາກມືຖືໄດ້ສູງສຸດ 5 ຮູບ ແລະ ໃສ່ຂໍ້ມູນຫ້ອງ/ລາຄາສັ້ນໆ — AI ຈະສົ່ງຮູບ ແລະ ຕອບແຂກໃຫ້ທັນທີ.
+
+ທົດລອງຟຣີບໍ່ມີຄວາມສ່ຽງ: ຖ້າໝົດທົດລອງແລ້ວບໍ່ໃຊ້ຕໍ່ ກໍກັບໄປໃຊ້ງານປົກກະຕິໄດ້ເລີຍ. ຖ້າມັກໃນພາຍຫຼັງ ທ່ານສາມາດຕໍ່ອາຍຸ AI ຫຼື ເຮັດເວັບໄຊ 5 ພາສາສະເພາະຂອງຮ້ານທ່ານເອງ ($69 ຈ່າຍຄັ້ງດຽວ, ບໍ່ມີຄ່າລາຍເດືອນຕະຫຼອດໄປ). ລອງເບິ່ງແລ້ວບອກຂ້ອຍໄດ້ເດີ!`;
+  }
+  return `Hi ${store.name} team!
 
 I set up a free trial 5-language 24h AI helper connected to your WhatsApp so you can test how it answers Chinese, Korean, Thai & English guests:
 
 1) Guest trial chat link:
-${lastTrialUrl}
+${tUrl}
 
-2) Your owner mobile panel (PIN: ${lastStore.owner_pin}):
-${lastOwnerUrl}
+2) Your owner mobile panel (PIN: ${store.owner_pin}):
+${oUrl}
 Inside your panel, you can upload up to 5 real photos from your phone and add a short note about your rooms/rates — the AI will immediately show your photos and reply to guests for you.
 
 Zero risk to try: if you don't continue after the trial, everything simply goes back to normal. If you like it later, you can either keep the AI plan or get your own permanent 5-language website ($69 one-time, $0/month forever). Let me know how it feels!`;
-  navigator.clipboard.writeText(txt).then(() => toast("✅ 已复制英文邀请稿！")).catch(() => toast("请手动复制"));
+}
+
+function copyStoreInvite(store, lang) {
+  const txt = buildInviteMessage(store, lang);
+  navigator.clipboard.writeText(txt)
+    .then(() => toast(lang === "lo" ? "✅ 已复制老挝文邀请稿！" : "✅ 已复制英文邀请稿！"))
+    .catch(() => toast("请手动复制"));
+}
+
+function copyStoreInviteById(id, lang) {
+  const s = storesById[id];
+  if (s) copyStoreInvite(s, lang);
+}
+
+function copyInviteText(lang = "en") {
+  if (!lastStore) return;
+  copyStoreInvite(lastStore, lang);
 }
 
 async function delStore(id) {
